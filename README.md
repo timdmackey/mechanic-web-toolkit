@@ -4,6 +4,8 @@ Unofficial browser tools for [Mechanic.dev](https://mechanic.dev) for Shopify.
 
 _**This toolkit is not made by, endorsed by or affiliated with Lightward, the makers of Mechanic.** The toolkit connects to Mechanic’s undocumented internal API, the same one Mechanic’s own pages use, so a Mechanic update could potentially break it at any time._
 
+[Demo Video](https://www.loom.com/share/7d5191f3cf054706899fbdff585e41e7)
+
 [How to Install ↓](#how-to-install)
 
 ## 🧭 Event Navigator
