@@ -43,7 +43,7 @@ The Mechanic Web Toolkit runs as a “userscript” in [Tampermonkey](https://ww
      Chrome added this switch in version **138**. In older versions of Chrome, turn on **Developer mode** at the top right of **chrome://extensions** instead.
   3. Click the install button below to load the script in Tampermonkey, then click **Install**:
 
-     [![Install Event Navigator](https://img.shields.io/badge/Install_Event_Navigator-brightgreen?logo=tampermonkey&logoColor=white&labelColor=555)](https://raw.githubusercontent.com/timdmackey/mechanic-web-toolkit/main/event-navigator/mechanic-event-navigator.user.js)
+     [![Install Event Navigator](https://img.shields.io/badge/Install_Event_Navigator-brightgreen?logo=tampermonkey&logoColor=white&labelColor=555)](https://github.com/timdmackey/mechanic-web-toolkit/releases/latest/download/mechanic-event-navigator.user.js)
 
 </details>
 
@@ -60,7 +60,7 @@ The Mechanic Web Toolkit runs as a “userscript” in [Tampermonkey](https://ww
      Edge added this switch in version **138**. In older versions of Edge, turn on **Developer mode** in the left side panel of **edge://extensions** instead.
   3. Click the install button below to load the script in Tampermonkey, then click **Install**:
 
-     [![Install Event Navigator](https://img.shields.io/badge/Install_Event_Navigator-brightgreen?logo=tampermonkey&logoColor=white&labelColor=555)](https://raw.githubusercontent.com/timdmackey/mechanic-web-toolkit/main/event-navigator/mechanic-event-navigator.user.js)
+     [![Install Event Navigator](https://img.shields.io/badge/Install_Event_Navigator-brightgreen?logo=tampermonkey&logoColor=white&labelColor=555)](https://github.com/timdmackey/mechanic-web-toolkit/releases/latest/download/mechanic-event-navigator.user.js)
 
 </details>
 
@@ -70,7 +70,7 @@ The Mechanic Web Toolkit runs as a “userscript” in [Tampermonkey](https://ww
   1. Install Tampermonkey from the [Firefox Add-ons page](https://addons.mozilla.org/en-US/firefox/addon/tampermonkey/).
   2. Click the install button below to load the script in Tampermonkey, then click **Install**:
 
-     [![Install Event Navigator](https://img.shields.io/badge/Install_Event_Navigator-brightgreen?logo=tampermonkey&logoColor=white&labelColor=555)](https://raw.githubusercontent.com/timdmackey/mechanic-web-toolkit/main/event-navigator/mechanic-event-navigator.user.js)
+     [![Install Event Navigator](https://img.shields.io/badge/Install_Event_Navigator-brightgreen?logo=tampermonkey&logoColor=white&labelColor=555)](https://github.com/timdmackey/mechanic-web-toolkit/releases/latest/download/mechanic-event-navigator.user.js)
 
 </details>
 
@@ -83,7 +83,7 @@ The Mechanic Web Toolkit runs as a “userscript” in [Tampermonkey](https://ww
      2. Click the Tampermonkey icon in Safari’s toolbar and choose **Always Allow on Every Website**.
   3. Click the install button below to load the script in Tampermonkey, then click **Install**:
 
-     [![Install Event Navigator](https://img.shields.io/badge/Install_Event_Navigator-brightgreen?logo=tampermonkey&logoColor=white&labelColor=555)](https://raw.githubusercontent.com/timdmackey/mechanic-web-toolkit/main/event-navigator/mechanic-event-navigator.user.js)
+     [![Install Event Navigator](https://img.shields.io/badge/Install_Event_Navigator-brightgreen?logo=tampermonkey&logoColor=white&labelColor=555)](https://github.com/timdmackey/mechanic-web-toolkit/releases/latest/download/mechanic-event-navigator.user.js)
 
 </details>
 

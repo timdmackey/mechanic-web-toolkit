@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mechanic Event Navigator
 // @namespace    https://github.com/timdmackey
-// @version      0.24.1
+// @version      0.24.2
 // @description  Shows a Mechanic event's whole chain as a tree beside the event page, with caching and export.
 // @match        https://ui.mechanic.dev/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=mechanic.dev
@@ -14,8 +14,8 @@
 // @license      MIT with Commons Clause
 // @homepageURL  https://github.com/timdmackey/mechanic-web-toolkit
 // @supportURL   https://github.com/timdmackey/mechanic-web-toolkit/issues
-// @updateURL    https://raw.githubusercontent.com/timdmackey/mechanic-web-toolkit/main/event-navigator/mechanic-event-navigator.user.js
-// @downloadURL  https://raw.githubusercontent.com/timdmackey/mechanic-web-toolkit/main/event-navigator/mechanic-event-navigator.user.js
+// @updateURL    https://github.com/timdmackey/mechanic-web-toolkit/releases/latest/download/mechanic-event-navigator.meta.js
+// @downloadURL  https://github.com/timdmackey/mechanic-web-toolkit/releases/latest/download/mechanic-event-navigator.user.js
 // ==/UserScript==
 
 // ---------- drawing code, shared with the HTML export and the designer ----------
