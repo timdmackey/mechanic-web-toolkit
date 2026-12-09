@@ -39,15 +39,14 @@ The Mechanic Web Toolkit runs as a “userscript” in [Tampermonkey](https://ww
       chrome://extensions/?id=dhdgffkkebhmkfjojejmpbldmpobfkfo
       ```
       ![Screenshot: Allow user scripts switch turned on in Tampermonkey’s Chrome settings](images/chrome-settings-allow-user-scripts.png)
-
-  3. _**Note:**_ If you choose to restrict Tampermonkey access to specific websites, make sure to include `https://ui.mechanic.dev/*` in the list of allowed sites, otherwise the script won’t run:
-
-      ![Screenshot: Site access in Tampermonkey’s Chrome settings set to “On specific sites,” with Mechanic’s URL included](images/chrome-settings-site-access.png)
-
-
-  4. Click the install button below to load the script in Tampermonkey, then click **Install**:
+  3. Click the install button below to load the script in Tampermonkey, then click **Install**:
 
      [![Install Event Navigator](https://img.shields.io/badge/Install_Event_Navigator-brightgreen?logo=tampermonkey&logoColor=white&labelColor=555)](https://github.com/timdmackey/mechanic-web-toolkit/releases/latest/download/mechanic-event-navigator-install.user.js)
+
+  _**Note:**_ If you choose to restrict Tampermonkey access to specific websites, make sure to include `https://ui.mechanic.dev/*` in the list of allowed sites, otherwise the script won’t run:
+
+  ![Screenshot: Site access in Tampermonkey’s Chrome settings set to “On specific sites,” with Mechanic’s URL included](images/chrome-settings-site-access.png)
+
 
 </details>
 
@@ -60,15 +59,13 @@ The Mechanic Web Toolkit runs as a “userscript” in [Tampermonkey](https://ww
       edge://extensions/?id=iikmkjmpaadaobahmlepeloendndfphd
       ```
       ![Screenshot: Allow user scripts switch turned on in Tampermonkey’s Edge settings](images/edge-settings-allow-user-scripts.png)
-
-  3. _**Note:**_ If you choose to restrict Tampermonkey access to specific websites, make sure to include `https://ui.mechanic.dev/*` in the list of allowed sites, otherwise the script won’t run:
-
-      ![Screenshot: Site access in Tampermonkey’s Edge settings set to “On specific sites,” with Mechanic’s URL included](images/edge-settings-site-access.png)
-
-
-  4. Click the install button below to load the script in Tampermonkey, then click **Install**:
+  3. Click the install button below to load the script in Tampermonkey, then click **Install**:
 
      [![Install Event Navigator](https://img.shields.io/badge/Install_Event_Navigator-brightgreen?logo=tampermonkey&logoColor=white&labelColor=555)](https://github.com/timdmackey/mechanic-web-toolkit/releases/latest/download/mechanic-event-navigator-install.user.js)
+
+  _**Note:**_ If you choose to restrict Tampermonkey access to specific websites, make sure to include `https://ui.mechanic.dev/*` in the list of allowed sites, otherwise the script won’t run:
+
+  ![Screenshot: Site access in Tampermonkey’s Edge settings set to “On specific sites,” with Mechanic’s URL included](images/edge-settings-site-access.png)
 
 </details>
 
