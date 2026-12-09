@@ -26,7 +26,7 @@ Once installed, the script will insert a small compass (🧭) icon at the top ri
 
 ## How to Install
 
-The Mechanic Web Toolkit runs as a “userscript” in [Tampermonkey](https://www.tampermonkey.net), a popular browser extension that allows users to customize and enhance the functionality of web pages. Using the Toolkit requires installing Tampermonkey first.
+The Mechanic Web Toolkit runs as a “userscript” in [Tampermonkey](https://www.tampermonkey.net), a popular browser extension that allows users to customize and enhance the functionality of web pages. Using the toolkit requires installing Tampermonkey first.
 
 **Select your browser below for complete installation instructions:**
 
@@ -34,14 +34,18 @@ The Mechanic Web Toolkit runs as a “userscript” in [Tampermonkey](https://ww
   <summary>Installing in <b>Google Chrome</b></summary>
 
   1. Install Tampermonkey from the [Chrome Web Store page](https://chromewebstore.google.com/detail/dhdgffkkebhmkfjojejmpbldmpobfkfo).
-  2. Allow Tampermonkey to run scripts. Paste this address into Chrome’s address bar to open Tampermonkey’s settings page, and turn on **Allow User Scripts**:
+  2. Allow Tampermonkey to run scripts. Paste this URL into the address bar to open Tampermonkey’s settings page, and turn on **Allow User Scripts**:
+      ```
+      chrome://extensions/?id=dhdgffkkebhmkfjojejmpbldmpobfkfo
+      ```
+      ![Screenshot: Allow user scripts switch turned on in Tampermonkey’s Chrome settings](images/chrome-settings-allow-user-scripts.png)
 
-     ```
-     chrome://extensions/?id=dhdgffkkebhmkfjojejmpbldmpobfkfo
-     ```
+  3. _**Note:**_ If you choose to restrict Tampermonkey access to specific websites, make sure to include `https://ui.mechanic.dev/*` in the list of allowed sites, otherwise the script won’t run:
 
-     Chrome added this switch in version **138**. In older versions of Chrome, turn on **Developer mode** at the top right of **chrome://extensions** instead.
-  3. Click the install button below to load the script in Tampermonkey, then click **Install**:
+      ![Screenshot: Site access in Tampermonkey’s Chrome settings set to “On specific sites,” with Mechanic’s URL included](images/chrome-settings-site-access.png)
+
+
+  4. Click the install button below to load the script in Tampermonkey, then click **Install**:
 
      [![Install Event Navigator](https://img.shields.io/badge/Install_Event_Navigator-brightgreen?logo=tampermonkey&logoColor=white&labelColor=555)](https://github.com/timdmackey/mechanic-web-toolkit/releases/latest/download/mechanic-event-navigator.user.js)
 
@@ -51,14 +55,18 @@ The Mechanic Web Toolkit runs as a “userscript” in [Tampermonkey](https://ww
   <summary>Installing in <b>Microsoft Edge</b></summary>
 
   1. Install Tampermonkey from the [Microsoft Edge Add-ons store page](https://microsoftedge.microsoft.com/addons/detail/iikmkjmpaadaobahmlepeloendndfphd).
-  2. Allow Tampermonkey to run scripts. Paste this address into Edge’s address bar and turn on **Allow User Scripts**:
+  2. Allow Tampermonkey to run scripts. Paste this URL into the address bar to open Tampermonkey’s settings page, and turn on **Allow User Scripts**:
+      ```
+      edge://extensions/?id=iikmkjmpaadaobahmlepeloendndfphd
+      ```
+      ![Screenshot: Allow user scripts switch turned on in Tampermonkey’s Edge settings](images/edge-settings-allow-user-scripts.png)
 
-     ```
-     edge://extensions/?id=iikmkjmpaadaobahmlepeloendndfphd
-     ```
+  3. _**Note:**_ If you choose to restrict Tampermonkey access to specific websites, make sure to include `https://ui.mechanic.dev/*` in the list of allowed sites, otherwise the script won’t run:
 
-     Edge added this switch in version **138**. In older versions of Edge, turn on **Developer mode** in the left side panel of **edge://extensions** instead.
-  3. Click the install button below to load the script in Tampermonkey, then click **Install**:
+      ![Screenshot: Site access in Tampermonkey’s Edge settings set to “On specific sites,” with Mechanic’s URL included](images/edge-settings-site-access.png)
+
+
+  4. Click the install button below to load the script in Tampermonkey, then click **Install**:
 
      [![Install Event Navigator](https://img.shields.io/badge/Install_Event_Navigator-brightgreen?logo=tampermonkey&logoColor=white&labelColor=555)](https://github.com/timdmackey/mechanic-web-toolkit/releases/latest/download/mechanic-event-navigator.user.js)
 
@@ -93,7 +101,7 @@ Tampermonkey automatically checks for script updates once a day and installs the
 
 ### Uninstalling
 
-**To turn the Toolkit script off without deleting it,** click the Tampermonkey icon in your browser’s toolbar and choose **Dashboard** from the menu. In the **Installed Userscripts** tab, turn off the switch in the **Enabled** column for the Event Navigator. Turn the switch back on to reenable the script.
+**To turn the toolkit script off without deleting it,** click the Tampermonkey icon in your browser’s toolbar and choose **Dashboard** from the menu. In the **Installed Userscripts** tab, turn off the switch in the **Enabled** column for the Event Navigator. Turn the switch back on to re-enable the script.
 
 **To delete the script,** open the **Installed Userscripts** tab in Tampermonkey and click the trash can icon in the Event Navigator’s row, then confirm.
 
