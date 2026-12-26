@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mechanic Event Navigator
 // @namespace    https://github.com/timdmackey
-// @version      0.24.2
+// @version      0.25.0
 // @description  Shows a Mechanic event's whole chain as a tree beside the event page, with caching and export.
 // @match        https://ui.mechanic.dev/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=mechanic.dev
@@ -36,7 +36,7 @@
 // The rights granted above may only be exercised to develop and distribute applications that integrate or interoperate with Shopify software or services, and in the case of external, stand-alone applications that do not embed directly inside Shopify, the rights granted above may only be exercised to develop and distribute applications that are dissimilar and visually distinct from Shopify products and services (including the internal administration page of a Shopify merchant store), as determined by Shopify in its sole discretion.
 //
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-// each path: its outline, and its fill rule where it has one
+// icon paths, each with an optional fill rule
 const ICONS = {
   pin: [['M6.5 14.5h2.35l.408 2.856a.75.75 0 0 0 1.485 0l.407-2.856h2.35a2 2 0 0 0 2-2v-.5a2 2 0 0 0-1.944-2l-.609-2.738a2 2 0 0 0 1.053-1.762v-.5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v.5a2 2 0 0 0 1.053 1.762l-.609 2.739a2 2 0 0 0-1.944 1.999v.5a2 2 0 0 0 2 2Zm1.481-4.5h1.269a.75.75 0 0 1 0 1.5h-2.5v-.007l-.265.007a.5.5 0 0 0-.485.5v.5a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5v-.5a.5.5 0 0 0-.485-.5l-1.17-.032-1.108-4.988.999-.539a.5.5 0 0 0 .264-.441v-.5a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.5v.5a.5.5 0 0 0 .264.441l1 .539-.783 3.52Z', 'evenodd']],
   swap: [['M13.324 3.5h.852c.258 0 .494 0 .692.016.213.018.446.057.676.175.33.168.598.435.765.765.118.23.157.463.175.676.016.198.016.434.016.692v.852c0 .258 0 .494-.016.692a1.775 1.775 0 0 1-.175.676 1.75 1.75 0 0 1-.765.765 1.77 1.77 0 0 1-.676.175c-.198.016-.434.016-.692.016h-.852c-.258 0-.494 0-.692-.016a1.774 1.774 0 0 1-.676-.175 1.75 1.75 0 0 1-.765-.765 1.775 1.775 0 0 1-.175-.676c-.016-.198-.016-.434-.016-.692v-.852c0-.258 0-.494.016-.692a1.77 1.77 0 0 1 .175-.676 1.75 1.75 0 0 1 .764-.765c.23-.118.464-.157.677-.175.198-.016.434-.016.692-.016Zm-.693 1.53h.001Zm.002-.001a.626.626 0 0 1 .121-.018c.13-.01.304-.011.596-.011h.8c.292 0 .467 0 .596.011a.626.626 0 0 1 .12.018.25.25 0 0 1 .105.104.638.638 0 0 1 .018.121c.01.13.011.304.011.596v.8c0 .292 0 .467-.011.596a.638.638 0 0 1-.018.12.25.25 0 0 1-.104.105.626.626 0 0 1-.121.018c-.13.01-.304.011-.596.011h-.8c-.292 0-.467 0-.596-.011a.626.626 0 0 1-.12-.018.25.25 0 0 1-.105-.104.638.638 0 0 1-.018-.121 8.374 8.374 0 0 1-.011-.596v-.8c0-.292 0-.467.011-.596a.638.638 0 0 1 .018-.12.25.25 0 0 1 .104-.105Zm-.103.102v.001Zm0 2.238v-.001Zm.1.101h.002Zm2.24 0h-.002Zm.1-.1v-.002Zm0-2.24v.002Zm-.102-.1h.001Z', 'evenodd'], ['M6.676 16.5h-.852c-.258 0-.494 0-.692-.016a1.775 1.775 0 0 1-.676-.175 1.75 1.75 0 0 1-.765-.765 1.774 1.774 0 0 1-.175-.676c-.016-.198-.016-.434-.016-.692v-.852c0-.258 0-.494.016-.692a1.77 1.77 0 0 1 .175-.676 1.75 1.75 0 0 1 .765-.765c.23-.118.463-.158.676-.175.198-.016.434-.016.692-.016h.852c.258 0 .494 0 .692.016.213.018.446.057.676.175.33.167.597.435.765.764.118.23.157.464.175.677.016.198.016.434.016.692v.852c0 .258 0 .494-.016.692a1.774 1.774 0 0 1-.175.676 1.75 1.75 0 0 1-.765.765 1.77 1.77 0 0 1-.676.175c-.198.016-.434.016-.692.016Zm.693-1.53h-.001Zm-.002.001a.638.638 0 0 1-.121.018c-.13.01-.304.011-.596.011h-.8c-.292 0-.467 0-.596-.011a.638.638 0 0 1-.12-.018.25.25 0 0 1-.105-.104.626.626 0 0 1-.018-.121 8.337 8.337 0 0 1-.011-.596v-.8c0-.292 0-.467.011-.596a.626.626 0 0 1 .018-.12.25.25 0 0 1 .104-.105.638.638 0 0 1 .121-.018c.13-.01.304-.011.596-.011h.8c.292 0 .467 0 .596.011a.638.638 0 0 1 .12.018.25.25 0 0 1 .105.104.626.626 0 0 1 .018.121c.01.13.011.304.011.596v.8c0 .292 0 .467-.011.596a.626.626 0 0 1-.018.12.25.25 0 0 1-.104.105Zm.103-.102v-.001Zm0-2.238v.001Zm-.1-.101h-.002Zm-2.24 0h.002Zm-.1.1v.002Zm0 2.24v-.002Zm.102.1h-.001Z', 'evenodd'], ['M6.97 4.53a.75.75 0 1 1 1.06-1.06l1.995 1.994a.758.758 0 0 1 .225.536v.007a.75.75 0 0 1-.22.523l-2 2a.75.75 0 0 1-1.06-1.06l.72-.72h-.24c-.572 0-.957 0-1.253.025-.287.023-.424.065-.514.111a1.25 1.25 0 0 0-.547.547c-.046.09-.088.227-.111.514-.024.296-.025.68-.025 1.253v.3a.75.75 0 0 1-1.5 0v-.33c0-.535 0-.98.03-1.345.03-.38.098-.736.27-1.073a2.75 2.75 0 0 1 1.202-1.202c.337-.172.693-.24 1.073-.27.365-.03.81-.03 1.345-.03h.27l-.72-.72Z'], ['M13.803 13.225c-.296.024-.68.025-1.253.025h-.24l.72-.72a.75.75 0 0 0-1.06-1.06l-2 2a.748.748 0 0 0 .005 1.066l1.995 1.994a.75.75 0 1 0 1.06-1.06l-.72-.72h.27c.535 0 .98 0 1.345-.03.38-.03.736-.098 1.073-.27a2.751 2.751 0 0 0 1.202-1.201c.172-.338.24-.694.27-1.074.03-.365.03-.81.03-1.345v-.33a.75.75 0 0 0-1.5 0v.3c0 .572 0 .957-.025 1.252-.023.288-.065.425-.111.516a1.25 1.25 0 0 1-.546.546c-.091.046-.228.088-.515.111Z']],
@@ -85,15 +85,14 @@ function icon(name, className = 'mtk-icon') {
 function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
-// a time Mechanic gave, in milliseconds; NaN when there is none
+// convert a Mechanic time to milliseconds; NaN if missing
 function timeOf(iso) {
   return iso ? Date.parse(iso) : NaN;
 }
-// a count and its word, such as 1 run or 2 runs
+// a count with its noun, e.g. 1 run, 2 runs
 function plural(n, one, many = one + 's') {
   return n + ' ' + (n === 1 ? one : many);
 }
-// a button with words
 function textButton(className, label, onClick) {
   const button = htmlElement('button', className, label);
   button.type = 'button';
@@ -104,44 +103,41 @@ function textButton(className, label, onClick) {
 // ---------- tree ----------
 
 function createTreeRenderer() {
-  // card widths, and the chart's margin
+  // card widths and chart margin
   const FULL_WIDTH = 200, SMALL_WIDTH = 128, MARGIN = 8;
-  // the gap under a card; the extra drop for a child 100 px sideways, growing more slowly the farther it sits (with
-  // its distance to the power 0.85)
+  // gap under a card, and extra drop for children placed sideways
   const WITHIN_GAP = 24, EXTRA_DROP = 20, DROP_GROWTH = 0.85;
-  // a task area's band thickens where it runs sideways, by up to BAND_MOST px, reaching half of that for a child
-  // BAND_HALF_AT px sideways
+  // how much a task area's band thickens where it runs sideways
   const BAND_MOST = 80, BAND_HALF_AT = 470;
-  // a task area's reach past its cards, and the visible gap between areas side by side
+  // task area padding, and gap between side-by-side areas
   const AREA_PADDING = 9, AREA_GAP = 16;
-  // room between branches
   const BRANCH_GAP = AREA_GAP + AREA_PADDING * 2;
-  // above a title; between a title and its first card; under the last card; added to a title's text height
+  // spacing around task titles
   const TITLE_SPACE = 36, TITLE_ROOM = 18, TITLE_GAP = 12, TITLE_PADDING = 6;
-  // the share of its extra height a row gives back where cards sit beside a starting task
+  // share of extra row height removed beside a starting task
   const ALIGN_TAKE = 0.25;
-  // height of the bands used to pack branches
+  // band height for packing branches
   const BAND = 4;
-  // the selected card's outline width, and how far its tab sticks out past the outline
+  // selected card's outline width and tab width
   const RING = 4, TAB = 24;
-  // the quarter circles where a line meets the selected card
+  // radius of the curves where a line joins the selected card
   const FLARE = 6;
-  // the rounding of a flare's tip: half a line wide
+  // rounding at a flare's tip
   const TIP_ROUND = 1.25;
-  // how far each line runs straight at a card before it bends
+  // straight run at each end of a line
   const STRAIGHT_END = 4;
-  // how much of the depth below a task area's top a small card's curve beside it takes
+  // how far down a small card's curve reaches beside a task area
   const BESIDE_AREA_DEPTH = 2 / 3;
-  // curve easing, from EASE_LOW (hardly sideways) to EASE_FULL (EASE_SPAN px sideways) along a cubic-bezier ramp
+  // curve easing by sideways distance
   const EASE_LOW = 0.2, EASE_FULL = 0.89, EASE_SPAN = 240, EASE_RAMP = [0, 0.54, 0.35, 1];
-  // how strongly lines on one side of a card nest; a child closer than CENTERED px to its parent counts as straight below
+  // how strongly lines on one side nest; children within CENTERED px count as straight below
   const NEST = 0.05, CENTERED = 8;
-  // seconds between creation and running before an event counts as having waited
+  // seconds before an event counts as having waited
   const WAITED_SECONDS = 5;
-  // task areas take the tokens --mtk-task-hue-1 to this one in turn
+  // number of task area colors
   const TASK_HUES = 8;
 
-  // action types as Mechanic's docs name them
+  // action type names as Mechanic's docs spell them
   const TYPE_NAMES = {cache: 'Cache', echo: 'Echo', email: 'Email', event: 'Event', files: 'Files', ftp: 'FTP', http: 'HTTP', shopify: 'Shopify', airtable: 'Airtable', flow: 'Flow', google: 'Google', google_drive: 'Google Drive', google_sheets: 'Google Sheets', report_toaster: 'Report Toaster', slack: 'Slack'};
   const APP_SOURCES = {appstle_subscriptions: 'Appstle', judgeme: 'Judge.me', locksmith: 'Locksmith', report_toaster: 'Report Toaster'};
 
@@ -151,35 +147,31 @@ function createTreeRenderer() {
   const runFailed = r => r.ok === false || !!r.error;
   const taskFailed = run => runFailed(run) || run.actions.some(runFailed);
   const failed = e => e.task_runs.some(taskFailed);
-  // actions that failed in runs that themselves worked; a failed run performs none of its actions
+  // count failed actions in successful runs; a failed run performs none
   const failedActions = runs => runs.reduce((n, r) => n + (runFailed(r) ? 0 : r.actions.filter(runFailed).length), 0);
-  // an event's own work still going: a run or action unfinished, or no run yet and not finished by Mechanic. Events below
-  // it don't count, though Mechanic keeps an event unfinished until they're done
-  // a run's own work is done once Mechanic has stopped it and its actions are done: Mechanic sets stopped_at as the code
-  // finishes, after recording the run's actions, and completed_at seconds later in a background audit
+  // a run is done once Mechanic sets stopped_at and its actions finish; completed_at comes seconds later from a background audit
   const runDone = r => !!(r.completed_at || r.stopped_at) && r.actions.every(a => a.completed_at);
-  // an event no task responded to is done once its own event run has stopped, which Mechanic records before it audits the
-  // event finished
+  // an event with no task runs is done once its event run stops
   const pending = e => (e.task_runs.length ? e.task_runs.some(r => !runDone(r)) : !(e.completed_at || e.run_stopped_at));
-  // own work not done and no task run started yet; once one has started, it's running
-  // a retried run keeps its last start until it's performed again, so a start before its run time doesn't count
+  // a retried run keeps its last start time until it runs again, so ignore a start before its run time
   const runStarted = r => !!r.completed_at || (!!r.started_at && !(timeOf(r.started_at) < timeOf(r.run_at)));
   const notStarted = e => pending(e) && !e.task_runs.some(runStarted);
   const isEmpty = e => isResult(e) && e.task_runs.length > 0 && e.task_runs.every(r => r.actions.length === 0) && !failed(e) && !pending(e);
   const logCount = e => e.task_runs.reduce((n, r) => n + (r.logs || 0), 0);
-  // what Toggle Empty Results removes
+  // hidden by Toggle Empty Results
   const hideable = e => isEmpty(e) && !logCount(e);
-  // a user event that a task sent
+  const awaitingBulkResult = (events, e) => e.task_runs.some(r => r.actions.some(a => a.bulk_started)) &&
+    !e.children.some(id => events[id] && events[id].topic === 'mechanic/shopify/bulk_operation');
   const sentByTask = e => e.topic.startsWith('user/') && ['task:', 'action_run:'].some(p => (e.source || '').startsWith(p));
-  // a run Mechanic has performed more than once has the run time of its last retry, which says nothing about waiting
+  // ignore retried runs: their run time is the last retry's
   const startOf = runs => {
     const starts = runs.filter(r => !(r.attempts > 1)).map(r => timeOf(r.first_run_at || r.run_at)).filter(n => !isNaN(n));
     return starts.length ? Math.min(...starts) : NaN;
   };
-  // seconds from creation to running; NaN when nothing ran
+  // seconds from creation to first run; NaN if nothing ran
   const delayOf = e => (startOf(e.task_runs) - timeOf(e.created_at)) / 1000;
 
-  // where an event came from: the origin, which colors its pill, and the pill's words
+  // event origin: pill color and label
   function originOf(e) {
     if (e.topic.startsWith('shopify/') || (e.source || '').startsWith('custom_shopify_webhook')) return ['shopify', 'Shopify'];
     if (isResult(e)) return ['result', e.of ? (TYPE_NAMES[e.of] || e.of) + ' Action' : 'Action'];
@@ -187,7 +179,7 @@ function createTreeRenderer() {
     if (e.topic.startsWith('mechanic/scheduler/')) return ['schedule', 'Schedule'];
     if (e.topic.startsWith('mechanic/user/')) return ['manual', 'Manual Trigger'];
     if (e.topic.startsWith('mechanic/errors/')) return ['error', 'Error'];
-    // a Mechanic webhook's event has source webhook_token: and the webhook's ID; Shopify Flow's has source flow
+    // Mechanic webhooks have source webhook_token:<id>; Shopify Flow has source flow
     if ((e.source || '').startsWith('webhook_token:')) return ['webhook', 'Webhook'];
     if (e.source === 'flow') return ['app', 'Shopify Flow'];
     const app = APP_SOURCES[e.topic.split('/')[0]];
@@ -196,11 +188,11 @@ function createTreeRenderer() {
 
   // ---------- card contents ----------
 
-  // long topics break after a slash or underscore
+  // lets long topics wrap after a slash or underscore
   const ZERO_WIDTH_SPACE = String.fromCharCode(0x200b);
   const breakable = s => String(s).replace(/[\/_]/g, '$&' + ZERO_WIDTH_SPACE);
 
-  // a duration in its two largest units: 10s, 5m, 2h 30m, 18d 4h
+  // format a duration in its two largest units, e.g. 2h 30m
   function durationText(seconds) {
     let left = Math.max(0, Math.round(seconds));
     const parts = [];
@@ -212,7 +204,7 @@ function createTreeRenderer() {
     }
     return parts.join(' ') || '0s';
   }
-  // the time since the first event
+  // format time since the first event
   function sinceText(seconds) {
     const size = Math.abs(seconds);
     return (seconds >= 0 ? '+' : '-') + (size < 59.95 ? size.toFixed(1) + 's' : durationText(size));
@@ -239,16 +231,16 @@ function createTreeRenderer() {
   function logChip(count) {
     return chip('log', 'log', plural(count, 'Log'));
   }
-  // the most action chips a card shows; any more share one chip after them
+  // most action chips per card; the rest share one chip
   const MAX_CHIPS = 8;
-  // a task run's actions, then its log count. Repeated actions share a chip with their count
+  // list a run's actions and log count, merging repeats into one chip
   function runContents(run) {
     if (!run.actions.length && !run.logs) return nothingNote('no actions');
     const list = htmlElement('div', 'mtk-run-contents');
     if (!run.actions.length) list.append(nothingNote('no actions'));
     const groups = new Map();
     for (const a of run.actions) {
-      // from the second the task started, which is when it chose the time; a time already past runs at once
+      // count the wait from the run's start, when the time was set; a time already past runs at once
       const wait = a.scheduled ? timeOf(a.scheduled) / 1000 - Math.floor(timeOf(run.started_at || run.run_at) / 1000) : 0;
       const name = actionName(a), waited = wait >= 1 ? durationText(wait) : '', isFailed = runFailed(a);
       const key = [name, waited, isFailed].join('\n');
@@ -262,7 +254,6 @@ function createTreeRenderer() {
     const shown = all.slice(0, MAX_CHIPS);
     for (const g of shown) {
       const action = chip('action', 'action', g.name);
-      // the multiplier in bold
       if (g.count > 1) action.lastChild.append(' ', htmlElement('strong', 'mtk-chip-count', '×' + g.count));
       if (g.isFailed) action.dataset.mtkOutcome = 'failed';
       if (g.waited) {
@@ -273,7 +264,7 @@ function createTreeRenderer() {
       if (g.errors.size) action.title = [...g.errors].join('\n');
       list.append(action);
     }
-    // the rest are listed in its hover text; it is red when one of them failed
+    // list the rest in the hover text; red if any failed
     const rest = all.slice(shown.length);
     if (rest.length) {
       const more = chip('action', 'action', '+' + rest.length + ' more');
@@ -290,13 +281,11 @@ function createTreeRenderer() {
     node.dataset.mtkTone = tone;
     return node;
   }
-  // actions that failed in runs that worked
   function failedBadge(runs) {
     const broken = failedActions(runs);
     return broken ? badge('critical-soft', plural(broken, 'action') + ' failed') : null;
   }
-  // a run Mechanic has performed again: how many retries, and when the last one ran, in the card's own time. Outlined in
-  // the failed chips' dark red when it still failed, in the text color when it worked
+  // retry count and last retry time; outlined red if still failing
   function retryBadge(run, t0) {
     const retries = (run.attempts || 1) - 1;
     if (retries < 1) return null;
@@ -305,10 +294,11 @@ function createTreeRenderer() {
     node.prepend(icon('replay'));
     return node;
   }
-  function badgesFor(e, t0) {
+  function badgesFor(e, t0, awaiting) {
     const badges = htmlElement('div', 'mtk-badges');
     badges.append(...[failedBadge(e.task_runs), e.task_runs.length === 1 && retryBadge(e.task_runs[0], t0)].filter(Boolean));
     if (pending(e)) badges.append(notStarted(e) ? badge('caution', 'Pending') : badge('info', 'Running'));
+    else if (awaiting) badges.append(badge('info', 'Waiting on Shopify'));
     if (delayOf(e) >= WAITED_SECONDS) {
       const waited = badge('caution', 'Waited ' + durationText(delayOf(e)));
       waited.prepend(icon('clock'));
@@ -317,7 +307,7 @@ function createTreeRenderer() {
     return badges;
   }
 
-  // a failed task run: it says so, with Mechanic's error, cut to two lines; the whole error is in the card's hover text
+  // failed run note: Mechanic's error cut to two lines, full text on hover
   function failureNote(run) {
     const note = htmlElement('div', 'mtk-failure-note');
     note.append(htmlElement('strong', null, 'Task failed:'));
@@ -336,7 +326,7 @@ function createTreeRenderer() {
 
   // ---------- nodes and cards ----------
 
-  // which task run on the parent created this child
+  // index of the parent's task run that created this child
   function runThatMade(parent, child) {
     const [kind, id] = (child.source || '').split(':');
     if (kind === 'action_run') return parent.task_runs.findIndex(r => r.actions.some(a => a.id === id));
@@ -344,18 +334,18 @@ function createTreeRenderer() {
     return -1;
   }
 
-  // a node per card. An event with several task runs, and the trigger, get a node of their own with one under it per run
+  // one node per card; the trigger and multi-run events get one node per run beneath
   function build(chain, id, hideEmpty, currentId) {
     const e = chain.events[id];
     const found = e.children.map(c => chain.events[c]).filter(Boolean);
-    // the current event is never hidden
+    // never hide the current event
     const kids = found.filter(k => !(hideEmpty && hideable(k) && k.id !== currentId)).sort((a, b) => timeOf(a.created_at) - timeOf(b.created_at));
     const sub = k => build(chain, k.id, hideEmpty, currentId);
-    // a chain cut short by Mechanic's retention starts at an event that isn't the trigger
+    // a chain cut short by Mechanic's retention starts below the trigger
     const trigger = id === chain.root && !e.parent;
     const multi = e.task_runs.length > 1 || (trigger && e.task_runs.length > 0);
     const small = !multi && isEmpty(e);
-    const node = {e, trigger, multi, small, missing: e.children.length - found.length, width: small ? SMALL_WIDTH : FULL_WIDTH};
+    const node = {e, trigger, multi, small, awaiting: awaitingBulkResult(chain.events, e), missing: e.children.length - found.length, width: small ? SMALL_WIDTH : FULL_WIDTH};
     if (!multi) return Object.assign(node, {children: kids.map(sub)});
     const groups = e.task_runs.map(() => []);
     const loose = [];
@@ -367,15 +357,15 @@ function createTreeRenderer() {
     return Object.assign(node, {children: runs.concat(loose.map(sub))});
   }
 
-  // the trigger and the card of the one task it ran open the same page, so they're selected together
+  // the trigger and its only task run open the same page, so select both
   const isPair = (e, root) => e.id === root && !e.parent && e.task_runs.length === 1;
 
-  // a node with a run is one task's card under its event
+  // a node with a run is a task card under its event
   function buildCard(d, {currentId, currentRun, t0, root}) {
     const {e, run} = d;
     const runs = run ? [run] : e.task_runs;
     const [origin, words] = originOf(e);
-    // on an event that ran several tasks, an open run marks its own card
+    // on a multi-run event, mark the open run on its own card
     const onRunCard = d.multi && e.task_runs.some(r => r.id === currentRun);
     const pair = isPair(e, root);
 
@@ -383,8 +373,7 @@ function createTreeRenderer() {
     card.dataset.mtkEvent = e.id;
     if (run) card.dataset.mtkRun = run.id;
     card.dataset.mtkOrigin = origin;
-    // only a failed task run marks the whole card, and only the card that shows that run: an event with several runs
-    // shows them on cards of their own, so it stays unmarked; a failed action marks its own chip
+    // mark only the card showing the failed run; failed actions mark their own chip
     if (!d.multi && runs.some(runFailed)) card.dataset.mtkOutcome = 'failed';
     if (d.small) card.dataset.mtkSize = 'small';
     if (!run && d.trigger) card.dataset.mtkTrigger = '';
@@ -392,7 +381,7 @@ function createTreeRenderer() {
     if (hideable(e)) card.dataset.mtkHideable = '';
     if (e.id === currentId && (pair || (run ? run.id === currentRun : !onRunCard))) card.setAttribute('aria-current', 'true');
 
-    // an event that waited shows when it ran, not when it was created
+    // show when a waited event ran, not when it was created
     const ran = delayOf(e) >= WAITED_SECONDS ? startOf(runs) : NaN;
     const pill = htmlElement('span', 'mtk-origin-pill', words);
     if (origin === 'result') pill.prepend(icon('result'));
@@ -412,16 +401,15 @@ function createTreeRenderer() {
 
     card.append(htmlElement('div', 'mtk-card-topic', breakable(e.topic)));
     if (run) {
-      // a task's card counts its failed actions, as its event's card does
       const badges = htmlElement('div', 'mtk-badges');
       badges.append(...[failedBadge([run]), retryBadge(run, t0)].filter(Boolean));
       if (badges.childElementCount) card.append(badges);
       card.append(runBody(run));
     } else {
       if (d.trigger && e.ref) card.append(htmlElement('div', 'mtk-order-number', e.ref));
-      const badges = badgesFor(e, t0);
+      const badges = badgesFor(e, t0, d.awaiting);
       if (badges.childElementCount) card.append(badges);
-      // with several runs, the task names are in the area titles
+      // task names show in the area titles
       if (d.multi) card.append(htmlElement('div', 'mtk-task-count', plural(e.task_runs.length, 'task') + ' ran'));
       else card.append(e.task_runs.length ? runBody(e.task_runs[0]) : nothingNote('no tasks ran'));
       if (d.missing) card.append(htmlElement('div', 'mtk-missing-note', d.missing + ' not loaded'));
@@ -433,12 +421,12 @@ function createTreeRenderer() {
 
   // ---------- layout ----------
 
-  // the task whose area a card sits in; small cards and cards with several runs have none
+  // task area a card belongs to; small and multi-run cards have none
   function areaTask(d) {
     if (d.run) return d.run.task_id;
     return !d.small && !d.multi && d.e.task_runs.length === 1 ? d.e.task_runs[0].task_id : null;
   }
-  // whether a task's area stops at this card, so lines leave through its bottom edge
+  // whether a task area ends at this card
   const endsArea = d => !!d.task && !d.children.some(c => c.task === d.task);
 
   function taskTitle(names, task, cardWidth) {
@@ -447,12 +435,11 @@ function createTreeRenderer() {
     return title;
   }
 
-  // places the cards and returns the chart's size. Each branch sets its own heights, and cards are
-  // packed by the height they occupy, so branches can't overlap. Children stay in time order
+  // place cards and return the chart size; branches can't overlap, children stay in time order
   function arrange(treeElement, nodes, names, layout) {
     const root = nodes[0];
 
-    // each node's height and task, and a title to measure where a task starts
+    // measure each node, and probe each task title
     const probes = [];
     const measure = (d, parentTask) => {
       d.height = d.card.offsetHeight;
@@ -463,11 +450,11 @@ function createTreeRenderer() {
       d.children.forEach(c => measure(c, d.task));
     };
     measure(root, null);
-    // every title in one layout: reading a size after each addition lays the tree out again each time
+    // add all titles at once to avoid repeated layouts
     treeElement.append(...probes.map(([, probe]) => probe));
     for (const [d, probe] of probes) d.head = probe.offsetHeight + TITLE_PADDING + TITLE_ROOM - AREA_PADDING;
     for (const [, probe] of probes) probe.remove();
-    // titles that start side by side share the tallest height; the size and depth of each branch
+    // give side-by-side titles the tallest height; total each branch's size and depth
     const sizeUp = d => {
       d.children.forEach(sizeUp);
       const tallest = Math.max(0, ...d.children.map(c => c.head));
@@ -477,7 +464,7 @@ function createTreeRenderer() {
     };
     sizeUp(root);
 
-    // the gap under a card that continues its task, which grows with the sideways step
+    // gap under a card in the same task, growing with sideways distance
     const withinGap = (d, c) => (c.task && c.task === d.task ? WITHIN_GAP + EXTRA_DROP * (Math.abs(c.x - d.x) / 100) ** DROP_GROWTH : WITHIN_GAP);
     const gapBelow = d => d.children.reduce((gap, c) => Math.max(gap, c.starts ? TITLE_SPACE + AREA_PADDING * 2 + c.head : withinGap(d, c)), WITHIN_GAP);
     const assignY = (d, y) => {
@@ -487,15 +474,14 @@ function createTreeRenderer() {
       const lower = ends ? TITLE_GAP - AREA_PADDING : 0;
       const next = d.y + d.height + Math.max(gapBelow(d) + lower, exits);
       if (d.children.some(c => c.starts) && d.children.some(c => !c.starts && !c.small)) {
-        // full cards beside a starting task line up with its top; small cards alone don't. highest is the most every child allows
+        // align full cards beside a starting task with its top
         const highest = d.y + d.height + Math.max(exits, ...d.children.map(c => lower + (c.starts ? TITLE_SPACE + AREA_PADDING : withinGap(d, c))));
         const top = next - (next - highest) * ALIGN_TAKE;
         d.children.forEach(c => assignY(c, c.starts ? top + AREA_PADDING + c.head : top));
       } else d.children.forEach(c => assignY(c, next));
     };
 
-    // packs each branch's children side by side and sets where they sit under their parent.
-    // Returns the branch's left and right edge in every horizontal band it occupies
+    // pack children side by side under their parent; return the branch's edges in each band
     let layoutsDiffer = false;
     const merge = (into, from, dx) => {
       for (const [band, [left, right]] of from) {
@@ -515,10 +501,10 @@ function createTreeRenderer() {
         offsets.push(shift);
         merge(placed, branch, shift);
       });
-      // balanced: between the first and last child, or straight over the only child that isn't a small card
+      // balanced: centre between the first and last child, or over the only full card
       const full = d.children.map((c, i) => i).filter(i => !d.children[i].small);
       const balanced = full.length === 1 ? offsets[full[0]] : (offsets[0] + offsets[offsets.length - 1]) / 2;
-      // straight: over the child with the deepest, then largest, branch
+      // straight: over the deepest, then largest, branch
       let longest = -1;
       d.children.forEach((c, i) => {
         const best = d.children[longest];
@@ -533,7 +519,7 @@ function createTreeRenderer() {
     };
     const place = (d, x) => { d.x = x; d.children.forEach((c, i) => place(c, x + d.offsets[i])); };
 
-    // heights depend on how far sideways cards land, and the other way round, so settle over a few passes
+    // heights and sideways positions depend on each other, so repeat a few passes
     for (let pass = 0; pass < 5; pass++) {
       layoutsDiffer = false;
       assignY(root, MARGIN + root.head);
@@ -542,7 +528,7 @@ function createTreeRenderer() {
     }
     assignY(root, MARGIN + root.head);
 
-    // the selected card's tab needs room at the left edge
+    // leave room on the left for the selected card's tab
     const shift = MARGIN - Math.min(...nodes.map(d => d.x - d.width / 2 - (d.card.hasAttribute('aria-current') ? TAB + RING : 0)));
     for (const d of nodes) {
       d.x += shift;
@@ -558,12 +544,12 @@ function createTreeRenderer() {
 
   // ---------- lines ----------
 
-  // a vertical S-curve's control points
+  // S-curve control points
   const bend = (y1, y2, ease) => [y1 + (y2 - y1) * ease, y2 - (y2 - y1) * ease];
-  // a cubic bezier's value at u, and its slope
+  // cubic bezier value and slope at u
   const bezier = (p0, p1, p2, p3, u) => (1 - u) ** 3 * p0 + 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u * u * p2 + u ** 3 * p3;
   const bezierSlope = (p0, p1, p2, p3, u) => 3 * (1 - u) ** 2 * (p1 - p0) + 6 * (1 - u) * u * (p2 - p1) + 3 * u * u * (p3 - p2);
-  // the u at which a rising curve reaches a value, by halving
+  // find u where a rising curve reaches a value, by bisection
   function solve(curve, value) {
     let low = 0, high = 1;
     for (let i = 0; i < 30; i++) {
@@ -572,14 +558,13 @@ function createTreeRenderer() {
     }
     return (low + high) / 2;
   }
-  // the height of the ramp above t: find the bezier's point at t along the bottom
+  // ramp height at t
   function rampAt(t) {
     const [x1, y1, x2, y2] = EASE_RAMP;
     return bezier(0, y1, y2, 1, solve(u => bezier(0, x1, x2, 1, u), t));
   }
   const easeFor = dx => EASE_LOW + (EASE_FULL - EASE_LOW) * rampAt(Math.min(1, Math.abs(dx) / EASE_SPAN));
-  // lines on one side of a parent nest: the farthest turns soonest and runs highest. The value
-  // goes from -NEST for the nearest child to NEST for the farthest
+  // nest lines on one side: the farthest turns first and runs highest
   function nestFor(parent, child) {
     const offset = c => c.x - parent.x;
     if (Math.abs(offset(child)) < CENTERED) return 0;
@@ -589,29 +574,26 @@ function createTreeRenderer() {
   }
   const clamp01 = v => Math.min(1, Math.max(0, v));
 
-  // the curve from a card to its child: where it starts and ends bending, and its two control heights. A task area's
-  // band between the two cards uses the same curve, so the line runs down the band's middle
+  // curve from a card to its child; task area bands follow the same curve
   function lineCurve(d, c) {
     const foot = d.y + d.height;
     let y1 = endsArea(d) ? foot + TITLE_GAP : foot, y2 = c.starts ? c.y - AREA_PADDING - c.head : c.y;
     const ease = easeFor(c.x - d.x), nest = nestFor(d, c), early = clamp01(ease - nest), late = clamp01(ease + nest);
-    // a small card beside a starting task: the curve passes the area's side at its top, and the line runs straight down
-    // beside it
+    // small card beside a starting task: pass the area's top corner, then drop straight down
     if (c.small) for (const s of d.children) {
       if (!s.starts) continue;
       const top = s.y - AREA_PADDING - s.head, side = s.x + Math.sign(c.x - s.x) * (s.width / 2 + AREA_PADDING);
       const share = (side - d.x) / (c.x - d.x), down = share > 0 && share < 1 ? heightAt(share, early, late) : 1;
       y2 = Math.min(y2, Math.max(y1, top + (y1 + (top - y1) / down - top) * BESIDE_AREA_DEPTH));
     }
-    // a short straight run at each card, where the gap allows, so a line meets a card's flare less sharply
+    // short straight run at each card so lines meet flares less sharply
     const y1s = Math.max(y1, foot + STRAIGHT_END), y2s = Math.min(y2, c.y - STRAIGHT_END);
     if (y2s - y1s >= STRAIGHT_END * 2) [y1, y2] = [y1s, y2s];
     const [c1] = bend(y1, y2, early), [, c2] = bend(y1, y2, late);
     return {foot, y1, y2, c1, c2};
   }
-  // the share of an S-curve's height reached where it has gone a share of the way sideways
+  // height reached at a share of the sideways distance
   function heightAt(share, early, late) {
-    // sideways, the line's control points sit level with its two ends
     return bezier(0, early, 1 - late, 1, solve(t => bezier(0, 0, 1, 1, t), share));
   }
   function drawLines(nodes, width, height) {
@@ -620,7 +602,7 @@ function createTreeRenderer() {
       for (const c of d.children) {
         const {foot, y1, y2, c1, c2} = lineCurve(d, c);
         const path = svgElement('path', {d: `M${d.x},${foot}V${y1}C${d.x},${c1} ${c.x},${c2} ${c.x},${y2}V${c.y}`});
-        // a small card's gray line goes underneath, where it can't speckle a line it shares a start with
+        // draw small cards' gray lines underneath
         if (c.small) {
           path.dataset.mtkToSmallCard = '';
           svg.prepend(path);
@@ -630,25 +612,22 @@ function createTreeRenderer() {
     return svg;
   }
 
-  // a dot where each line leaves one card and lands on the next, centred on that card's outline. On
-  // the selected card it becomes a flare of the outline, with quarter circle sides, reaching out to the
-  // line. A small card keeps its gray dot instead
+  // dots where lines meet cards; flares on the selected card; small cards keep a gray dot
   function drawLineEnds(nodes, width, height) {
     const svg = svgElement('svg', {class: 'mtk-line-ends', width, height, 'aria-hidden': 'true'});
-    // an end on a card's top (way -1) or bottom (way 1) edge
+    // line end on a card's top (way -1) or bottom (way 1)
     const end = (d, edge, way, toSmallCard) => {
       const card = d.card, isFailed = card.dataset.mtkOutcome === 'failed';
-      // how far outside the card's box the middle of its own outline is
+      // offset from the card's box to the middle of its outline
       const out = d.small ? -0.75 : isFailed ? 0 : 'mtkInTaskArea' in card.dataset ? 0.5 : -0.5;
       const dot = svgElement('circle', {cx: d.x, cy: edge + way * out, r: 4});
       if (toSmallCard) dot.dataset.mtkToSmallCard = '';
       const ends = [dot];
-      // an end whose lines all go to small cards has no flare, and when selected no dot either
+      // no flare where every line goes to a small card
       if (!d.small && !toSmallCard) {
-        // a quarter pixel inside the outline's edge, and three quarters further in, or a hairline shows
+        // inset by a quarter pixel so no hairline shows
         const y = edge + way * ((isFailed ? 1 : 0) + RING - 0.25), foot = y - way * 0.75;
-        // two quarter circles that would meet in a point on the line's centre, the point rounded off by a circle half a
-        // line wide that touches both, so on a curve no sharp point shows beside the line
+        // two quarter circles meeting at the line, tip rounded so no point shows on curves
         const left = [d.x - FLARE, y + way * FLARE], right = [d.x + FLARE, y + way * FLARE];
         const round = [d.x, y + way * FLARE - way * Math.sqrt(2 * FLARE * TIP_ROUND + TIP_ROUND ** 2)];
         const touch = c => [c[0] + (round[0] - c[0]) * FLARE / (FLARE + TIP_ROUND), c[1] + (round[1] - c[1]) * FLARE / (FLARE + TIP_ROUND)];
@@ -662,14 +641,13 @@ function createTreeRenderer() {
         if (flare) flare.style.display = selected ? '' : 'none';
       };
       show(card.hasAttribute('aria-current'));
-      // kept on the card, for select
+      // kept on the card for select()
       (card.mtkLineEnds || (card.mtkLineEnds = [])).push(show);
-      // a line that does something goes over a gray one
+      // draw active lines over gray ones
       if (toSmallCard) svg.prepend(...ends); else svg.append(...ends);
     };
     for (const d of nodes) {
       if (!d.children.length) continue;
-      // lines leaving one card share its end
       end(d, d.y + d.height, 1, d.children.every(c => c.small));
       for (const c of d.children) end(c, c.y, -1, c.small);
     }
@@ -678,7 +656,7 @@ function createTreeRenderer() {
 
   // ---------- task areas ----------
 
-  // a tinted shape behind each connected run of cards for one task, titled with the task's name
+  // tinted shape behind each run of cards for one task, titled with the task's name
   function drawTaskAreas(treeElement, nodes, names, gray) {
     const areas = [];
     const walk = (d, parent, parentArea) => {
@@ -704,9 +682,9 @@ function createTreeRenderer() {
     for (const area of areas) {
       if (!hueByTask.has(area.task)) hueByTask.set(area.task, `var(--mtk-task-hue-${hueByTask.size % TASK_HUES + 1})`);
       const hue = gray ? 'var(--mtk-gray-task-hue)' : hueByTask.get(area.task);
-      // solid, mixed with white, so the canvas dots don't show through
+      // solid tint mixed with white so canvas dots don't show through
       const tint = strength => `color-mix(in srgb, ${hue} ${strength}, var(--mtk-color-white))`;
-      // the title's color also borders the area and its cards
+      // title color also borders the area and its cards
       const edge = tint(strengths[1]);
       const corner = card => parseFloat(getComputedStyle(card).borderTopLeftRadius) + AREA_PADDING;
 
@@ -714,7 +692,7 @@ function createTreeRenderer() {
       const title = taskTitle(names, area.task, first.offsetWidth);
       Object.assign(title.style, {
         background: edge,
-        // the band reaches into the border at the top and sides, or the lighter fill shows between them
+        // extend the band into the border so no lighter fill shows between
         boxShadow: `0 0 0 var(--mtk-task-area-border-width) ${edge}`,
         borderRadius: `${corner(first)}px ${corner(first)}px 0 0`,
         left: (first.offsetLeft + first.offsetWidth / 2) + 'px',
@@ -725,7 +703,7 @@ function createTreeRenderer() {
 
       const fill = svgElement('g', {});
       fill.style.fill = tint(strengths[0]);
-      // corners stay square on the side where the area carries on into another card
+      // square corners where the area continues to another card
       const joinedBelow = new Set(area.links.map(([a]) => a)), joinedAbove = new Set(area.links.map(([, b]) => b));
       for (const m of area.members) {
         const box = m.card, extra = m === area.top ? head : 0;
@@ -737,16 +715,13 @@ function createTreeRenderer() {
         fill.append(svgElement('path', {d: `M${x + t},${y}H${x + w - t}A${t},${t} 0 0 1 ${x + w},${y + t}V${y + h - b}A${b},${b} 0 0 1 ${x + w - b},${y + h}`
           + `H${x + b}A${b},${b} 0 0 1 ${x},${y + h - b}V${y + t}A${t},${t} 0 0 1 ${x + t},${y}Z`}));
       }
-      // join parent to child at the full width, with sides on the same curve as the line between them
+      // join parent and child with sides following their line's curve
       for (const [a, c] of area.links) {
         const p = a.card, q = c.card;
         const top = p.offsetTop + p.offsetHeight - 0.5, bottom = q.offsetTop + 0.5, {y1, y2, c1, c2} = lineCurve(a, c);
         const pl = p.offsetLeft - AREA_PADDING, pr = p.offsetLeft + p.offsetWidth + AREA_PADDING;
         const ql = q.offsetLeft - AREA_PADDING, qr = q.offsetLeft + q.offsetWidth + AREA_PADDING;
-        // the two edges, traced along the curve, each moved straight up or down where the curve runs sideways: the upper
-        // edge up and the lower down, so the line stays in the middle. The movement grows with the square of how
-        // sideways the curve runs and tapers to nothing at both cards; the thickening rises with how far sideways the
-        // child sits, levelling off at BAND_MOST
+        // move the edges apart where the curve runs sideways, keeping the line centred; thickening tapers at both cards and levels off at BAND_MOST
         const aside = Math.abs(c.x - a.x), lift = BAND_MOST * aside / (aside + BAND_HALF_AT) / 2, half = (pr - pl) / 2;
         const left = [[pl, top]], right = [[pr, top]];
         for (let i = 0; i <= 64; i++) {
@@ -760,12 +735,12 @@ function createTreeRenderer() {
         const points = [...left, [ql, bottom], [qr, bottom], ...right.reverse()];
         fill.append(svgElement('path', {d: 'M' + points.map(([x, y]) => x.toFixed(2) + ',' + y.toFixed(2)).join('L') + 'Z'}));
       }
-      // the area's border: the same shapes stroked underneath, so the fills cover every inner edge
+      // stroke the same shapes underneath for the border, so fills cover inner edges
       const border = fill.cloneNode(true);
       border.setAttribute('class', 'mtk-task-area-border');
       Object.assign(border.style, {fill: edge, stroke: edge});
       shapes.append(border, fill);
-      // 1px around each card in the area, drawn here so that the selection outline covers it
+      // 1px ring around each card, under the selection outline
       for (const m of area.members) {
         const box = m.card, look = getComputedStyle(box);
         const rect = svgElement('rect', {class: 'mtk-card-border', x: parseFloat(box.style.left), y: parseFloat(box.style.top), width: box.offsetWidth, height: parseFloat(look.height), rx: parseFloat(look.borderTopRightRadius)});
@@ -773,16 +748,16 @@ function createTreeRenderer() {
         shapes.append(rect);
       }
     }
-    // added once every card has been measured
+    // add titles once every card is measured
     treeElement.append(...titles);
     return shapes;
   }
 
-  // a small card's dotted outline, for the caller to add
+  // dotted outline for a small card
   function dottedOutline(card) {
     const style = getComputedStyle(card), width = parseFloat(style.width), height = parseFloat(style.height);
     const inset = 0.75, r = parseFloat(style.borderTopLeftRadius) - inset, w = width - inset * 2, h = height - inset * 2;
-    // a whole number of 4 px dot spaces, so the outline closes evenly
+    // round to whole 4px dot spaces so the outline closes evenly
     const length = Math.round((2 * (w + h - 4 * r) + 2 * Math.PI * r) / 4) * 4;
     const svg = svgElement('svg', {class: 'mtk-dotted-outline', width, height, 'aria-hidden': 'true'});
     svg.append(svgElement('rect', {x: inset, y: inset, width: w, height: h, rx: r, pathLength: length}));
@@ -791,8 +766,7 @@ function createTreeRenderer() {
 
   // ---------- selection ----------
 
-  // one shape behind each card, for the caller to add: it grows into the outline and icon tab when the
-  // card is selected or hovered
+  // shape behind each card that grows into the outline and tab when selected or hovered
   function selectionOutline(card) {
     const outline = htmlElement('div', 'mtk-selection-outline');
     const tab = htmlElement('span', 'mtk-selection-tab');
@@ -804,18 +778,18 @@ function createTreeRenderer() {
     return outline;
   }
 
-  // a run has a card of its own only on an event with several
+  // a run has its own card only on a multi-run event
   function findCard(treeElement, id, run) {
     return (run && treeElement.querySelector(`.mtk-card[data-mtk-event="${id}"][data-mtk-run="${run}"]`)) || treeElement.querySelector(`.mtk-card[data-mtk-event="${id}"]:not([data-mtk-run])`);
   }
-  // the cards a selection outlines: one, or both of a pair
+  // cards a selection outlines: one, or both of a pair
   function findCards(treeElement, id, run) {
     const card = findCard(treeElement, id, run);
     if (!card) return [];
     return 'mtkPair' in card.dataset ? [...treeElement.querySelectorAll(`.mtk-card[data-mtk-event="${id}"]`)] : [card];
   }
 
-  // an outline that was selected stays black while it slides away, the way a hovered card's does
+  // keep a leaving outline black while it slides away
   function markLeaving(outline) {
     if (prefersReducedMotion()) return;
     outline.dataset.mtkLeaving = '';
@@ -827,7 +801,7 @@ function createTreeRenderer() {
     outline.addEventListener('transitionend', done);
   }
 
-  // after a redraw: the cards selected before are selected again for an instant, so their outlines leave
+  // after a redraw, reselect the old cards briefly so their outlines animate out
   function animateOut(treeElement, {id, run}) {
     if (prefersReducedMotion()) return;
     for (const card of findCards(treeElement, id, run)) {
@@ -835,7 +809,7 @@ function createTreeRenderer() {
       const outline = card.previousElementSibling;
       outline.style.transition = card.style.transition = 'none';
       card.setAttribute('aria-current', 'true');
-      // reading a style applies it
+      // force a style recalculation
       getComputedStyle(outline).opacity;
       getComputedStyle(card).zIndex;
       outline.style.transition = card.style.transition = '';
@@ -849,8 +823,7 @@ function createTreeRenderer() {
     (card.mtkLineEnds || []).forEach(show => show(selected));
   }
 
-  // moves the outline to another card, leaving the drawing alone. Returns false when the tree has to
-  // be drawn again: the card is hidden, or the one left behind is an empty result to hide again
+  // move the outline without redrawing; return false when the tree must be redrawn
   function select(treeElement, {currentId, currentRun, hideEmpty}) {
     const next = findCards(treeElement, currentId, currentRun);
     if (!next.length) return false;
@@ -869,17 +842,16 @@ function createTreeRenderer() {
     return true;
   }
 
-  // where the selection is: its card's centre and size, or the box around both cards of a pair
+  // selection's centre and size, or the box around a pair
   function spot(rendered, id, run) {
     return rendered.pairs[id] || rendered.positions[run] || rendered.positions[id] || null;
   }
-  // the key of the selected card among positions: its run's, or its event's; undefined when it isn't drawn
+  // position key of the selected card: its run's or its event's
   const selectedKey = (positions, id, run) => [run, id].find(key => key && positions[key]);
 
   // ---------- drawing ----------
 
-  // the tree's own tooltip: a chip with data-mtk-tip shows its words in a box like the toolbar's tooltips, under the chip,
-  // at the page's size whatever the zoom, and kept on screen
+  // tooltip for chips with data-mtk-tip, unscaled and kept on screen
   let tip = null;
   function installTreeTips() {
     if (tip) return;
@@ -901,10 +873,7 @@ function createTreeRenderer() {
     for (const type of ['pointerdown', 'wheel', 'scroll']) document.addEventListener(type, hide, true);
   }
 
-  // draws the chain into treeElement. Returns the unscaled size, each card's centre, by event or run ID,
-  // the current card's centre, and whether the two layouts would differ
-  // options: hideEmpty, layout ('centered' or 'straight'), areaColor ('single' draws every area gray),
-  // currentId, currentRun, previous ({id, run} to animate out), onSelect(id, click event, run)
+  // draw the chain; return its size, card centres, the current card's centre and whether layouts differ
   function render(treeElement, chain, options) {
     installTreeTips();
     treeElement.replaceChildren();
@@ -919,8 +888,7 @@ function createTreeRenderer() {
       d.card.style.width = d.width + 'px';
       treeElement.append(d.card);
     }
-    // the order matters: each step reads what the ones before it set. Each step measures every card
-    // before adding anything, as reading a size after an addition lays the whole tree out again
+    // order matters: each step reads what earlier steps set, and measures before adding to avoid relayouts
     const {width, height, layoutsDiffer} = arrange(treeElement, nodes, names, options.layout);
     const small = nodes.filter(d => d.small), dotted = small.map(d => dottedOutline(d.card));
     small.forEach((d, i) => d.card.append(dotted[i]));
@@ -933,12 +901,12 @@ function createTreeRenderer() {
 
     treeElement.onclick = ev => {
       const card = ev.target.closest('.mtk-card');
-      // the current card does nothing
+      // ignore clicks on the current card
       if (card && options.onSelect && !card.hasAttribute('aria-current')) options.onSelect(card.dataset.mtkEvent, ev, card.dataset.mtkRun || null);
     };
     const positions = {};
     for (const d of nodes) positions[d.run ? d.run.id : d.e.id] = {x: d.x, y: d.y + d.height / 2, width: d.width, height: d.height};
-    // a pair's box reaches from the top of the trigger to the bottom of its task's card
+    // a pair's box spans the trigger and its task's card
     const pairs = {};
     const root = nodes[0], under = root.run ? null : root.children.find(c => c.run);
     if (isPair(root.e, chain.root) && under) {
@@ -950,8 +918,7 @@ function createTreeRenderer() {
     return rendered;
   }
 
-  // each failure's card, in time order: a failed task's own card on an event that ran several, and
-  // otherwise its event's card. A trigger that ran one task stands for its pair
+  // failure cards in time order; a trigger with one task stands for its pair
   function failures(chain) {
     const stops = [];
     for (const e of Object.values(chain.events)) {
@@ -972,18 +939,16 @@ function createTreeRenderer() {
     };
   }
 
-  // how far the selected card's outline and tab reach past its left and right edges
-  return {render, select, spot, selectedKey, stats, failures, pending, taskFailed, isResult, reach: {left: TAB + RING, right: RING}};
+  // how far the selection reaches past each side
+  return {render, select, spot, selectedKey, stats, failures, pending, awaitingBulkResult, taskFailed, isResult, reach: {left: TAB + RING, right: RING}};
 }
 
 // ---------- styles ----------
-// Containers set the text settings their contents inherit, and inner elements change only what differs.
-// A variant or state is an attribute, so its rule outranks the element's own rule wherever it sits.
-// Where several of them can change the same property of one element, they set variables instead, and
-// the element's own rule reads those variables, strongest first. No rule wins by coming later.
+// Containers set inherited text settings. Variants and states are attributes.
+// Where several can set one property, they set variables that the element reads, strongest first.
+// No rule depends on source order.
 
-// Design tokens. Where the look follows Polaris, a token has Polaris's name with mtk in place of p,
-// and falls back to Polaris 13.9.5's value for the exported file. The rest are this toolkit's own
+// design tokens: Polaris names with mtk for p, falling back to Polaris 13.9.5 values; the rest are the toolkit's own
 const TOKENS_CSS = `
 :root {
   --mtk-font-family-sans: var(--p-font-family-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
@@ -1023,7 +988,7 @@ const TOKENS_CSS = `
   --mtk-color-text-disabled: var(--p-color-text-disabled, #b5b5b5);
   --mtk-color-input-border: var(--p-color-input-border, #8a8a8a);
 
-  /* the toolkit's own */
+  /* toolkit tokens */
   --mtk-color-white: #fff;
   --mtk-color-text-inverse: #fff;
   --mtk-color-active: #005bd3;
@@ -1038,17 +1003,17 @@ const TOKENS_CSS = `
   --mtk-color-info-deep: #003a5a;
   --mtk-color-log: #0f766e;
   --mtk-shadow-popover: 0 4px 16px rgba(26, 26, 26, 0.18);
-  /* the veil behind a dialog, and the dark action button hovered */
+  /* dialog backdrop, and hovered dark button */
   --mtk-color-backdrop: rgba(26, 26, 26, 0.25);
   --mtk-color-primary-hover: #1a1a1a;
-  /* the lift of the loading card's round X */
+  /* shadow under a card's round X */
   --mtk-shadow-close: 0 1px 3px rgba(26, 26, 26, 0.2);
-  /* the dot on a button with something new: halfway between Tailwind's teal 500 and cyan 500 */
+  /* dot on a button with something new */
   --mtk-color-attention: #0db7bd;
-  /* a chosen option in a menu: slate, so a choice reads apart from an action's black */
+  /* chosen menu option: slate, to set it apart from black actions */
   --mtk-color-chosen: #475569;
   --mtk-color-checkbox-disabled-border: #d4d4d4;
-  /* a segmented control's track, and the lift of its chosen part */
+  /* segmented control track and chosen segment */
   --mtk-color-segment-track: #ebebeb;
   --mtk-shadow-segment: 0 1px 2px rgba(0, 0, 0, 0.12);
   --mtk-color-canvas: #fffcf0;
@@ -1062,7 +1027,7 @@ const TOKENS_CSS = `
   --mtk-task-area-border-width: 1.5px;
   --mtk-color-shopify-event: #e6fcd6;
   --mtk-color-shopify-event-border: #47b71b;
-  /* title pills, by where the event came from */
+  /* title pill colors by event origin */
   --mtk-color-origin-shopify: #95bf47;
   --mtk-color-origin-user: #004c94;
   --mtk-color-origin-webhook: #a333ff;
@@ -1072,7 +1037,7 @@ const TOKENS_CSS = `
   --mtk-color-origin-error: var(--mtk-color-critical);
   --mtk-color-origin-event: #000;
   --mtk-color-origin-result: #455687;
-  /* task areas: hues handed out in turn, and how strongly the fill and title show them */
+  /* task area hues, used in turn, and fill and title strengths */
   --mtk-task-hue-1: #2563eb;
   --mtk-task-hue-2: #7c3aed;
   --mtk-task-hue-3: #007a70;
@@ -1083,11 +1048,11 @@ const TOKENS_CSS = `
   --mtk-task-hue-8: #06b6d4;
   --mtk-task-fill-strength: 20%;
   --mtk-task-title-strength: 40%;
-  /* all areas gray: kept, though nothing offers it */
+  /* gray for all areas; nothing offers it */
   --mtk-gray-task-hue: #616161;
   --mtk-gray-task-fill-strength: 10%;
   --mtk-gray-task-title-strength: 20%;
-  /* the panel's edge: the groove's two lines, and the shadow inside it */
+  /* panel edge groove and its inner shadow */
   --mtk-color-groove-highlight: #fff;
   --mtk-color-groove-line: #cccac0;
   --mtk-shadow-edge: inset 10px 0 3px -10px rgba(0, 0, 0, 0.5);
@@ -1095,29 +1060,27 @@ const TOKENS_CSS = `
 `;
 
 const TREE_CSS = `
-/* the tree's own tooltip, as the toolbar's, on a line for each item */
+/* tree tooltip, matching the toolbar's, one line per item */
 .mtk-tree-tip { position: fixed; z-index: 2000; max-width: 280px; padding: 4px 8px; border-radius: var(--mtk-border-radius-200); background: var(--mtk-color-bg-surface); color: var(--mtk-color-text); box-shadow: var(--mtk-shadow-popover), 0 0 0 1px var(--mtk-color-border); font-family: var(--mtk-font-family-sans); font-size: var(--mtk-font-size-300); font-weight: 400; line-height: 1.35; white-space: pre-line; pointer-events: none; }
 .mtk-tree-tip[hidden] { display: none; }
-/* the tree: the text settings every card and title inherits */
+/* tree text settings, inherited by every card and title */
 .mtk-tree { position: relative; transform-origin: 0 0; font-family: var(--mtk-font-family-sans); font-size: var(--mtk-font-size-300); line-height: 1.35; color: var(--mtk-color-text); }
 
-/* lines, their ends and task areas */
 .mtk-lines, .mtk-task-areas { position: absolute; inset: 0; overflow: visible; }
 .mtk-task-areas { pointer-events: none; }
 .mtk-lines path { fill: none; stroke: var(--mtk-color-line); stroke-width: var(--mtk-line-width); }
 .mtk-lines path[data-mtk-to-small-card] { stroke: var(--mtk-color-line-to-small-card); stroke-dasharray: calc(var(--mtk-line-width) * 2 / 3) calc(var(--mtk-line-width) * 2); stroke-linecap: round; }
-/* the ends are drawn over the cards and their outlines */
+/* line ends draw over cards and their outlines */
 .mtk-line-ends { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 4; fill: var(--mtk-color-line); }
 .mtk-line-ends [data-mtk-to-small-card] { fill: var(--mtk-color-line-to-small-card); }
-/* a flare belongs to the selection outline, so it takes the outline's color */
+/* flares take the selection outline's color */
 .mtk-line-flare { fill: var(--mtk-color-selected); }
 .mtk-task-area-border { stroke-width: calc(var(--mtk-task-area-border-width) * 2); stroke-linejoin: round; }
 .mtk-card-border { fill: none; stroke-width: 2px; }
-/* a task's title is a band across the top of its area */
+/* task title: a band across the top of its area */
 .mtk-task-title { position: absolute; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: max-content; transform: translateX(-50%); padding: 2px 10px; color: var(--mtk-color-task-title); clip-path: inset(-2px -2px 0); font-weight: var(--mtk-font-weight-semibold); line-height: 1.3; text-align: center; text-wrap: balance; pointer-events: none; }
 
-/* a card. Its background and border come from the first of its states that sets one:
-   in a task area, failed, the first card, then where its event came from */
+/* card: background and border come from the first state that sets one: task area, failed, first card, then origin */
 .mtk-card { position: absolute; z-index: 1; box-sizing: border-box; display: grid; gap: var(--mtk-space-100); padding: var(--mtk-space-200);
   background: var(--mtk-card-failed-background, var(--mtk-card-origin-background, var(--mtk-color-bg-surface)));
   border: 1px solid var(--mtk-card-area-border, var(--mtk-card-failed-border, var(--mtk-card-trigger-border, var(--mtk-card-origin-border, var(--mtk-color-border)))));
@@ -1130,27 +1093,25 @@ const TREE_CSS = `
 .mtk-card[data-mtk-origin="app"] { --mtk-pill-color: var(--mtk-color-origin-app); }
 .mtk-card[data-mtk-origin="error"] { --mtk-pill-color: var(--mtk-color-origin-error); }
 .mtk-card[data-mtk-origin="event"] { --mtk-pill-color: var(--mtk-color-origin-event); }
-/* an action's result: its pill is outlined in its color, with a pale tint of it behind */
+/* action result: pill outlined in its color over a pale tint */
 .mtk-card[data-mtk-origin="result"] { --mtk-pill-color: var(--mtk-color-origin-result); --mtk-pill-result-background: color-mix(in srgb, var(--mtk-pill-color) 10%, var(--mtk-color-white)); --mtk-pill-result-text: var(--mtk-pill-color); --mtk-pill-result-outline: var(--mtk-pill-color); }
-/* a Shopify event's own card is green; its tasks' cards are not */
+/* Shopify event cards are green; their task cards aren't */
 .mtk-card[data-mtk-origin="shopify"]:not([data-mtk-run]) { --mtk-card-origin-background: var(--mtk-color-shopify-event); --mtk-card-origin-border: var(--mtk-color-shopify-event-border); }
 .mtk-card[data-mtk-outcome="failed"] { box-shadow: 0 0 0 1px var(--mtk-color-critical); --mtk-card-failed-background: var(--mtk-color-critical-tint); --mtk-card-failed-border: var(--mtk-color-critical); --mtk-pill-failed-background: var(--mtk-color-critical); --mtk-pill-failed-text: var(--mtk-color-text-inverse); --mtk-pill-failed-outline: transparent; }
-/* the first card's border is a light shade of its own border color, or of its pill's */
+/* first card's border: a light shade of its own or its pill's border color */
 .mtk-card[data-mtk-trigger] { --mtk-card-trigger-border: color-mix(in srgb, var(--mtk-card-origin-border, var(--mtk-pill-color)) 35%, var(--mtk-card-origin-background, var(--mtk-color-white))); }
-/* where a task area is behind the card, the area draws its border */
+/* the task area draws the border behind a card */
 .mtk-card[data-mtk-in-task-area] { --mtk-card-area-border: transparent; }
-/* a small no-actions card: a dotted outline instead of a border, with the padding making up for it; only the text is faded */
+/* small no-actions card: dotted outline instead of a border; only the text fades */
 .mtk-card[data-mtk-size="small"] { gap: 0; border: 0; background: transparent; padding: calc(var(--mtk-space-100) + 1.5px) calc(var(--mtk-space-200) + 1.5px); }
 .mtk-card[data-mtk-size="small"] > :not(.mtk-dotted-outline) { opacity: 0.7; }
-/* the white stops inside the dotted line, so the canvas shows through its gaps */
+/* white inside the dotted line, so the canvas shows through its gaps */
 .mtk-card[data-mtk-size="small"]::before { content: ""; position: absolute; inset: 1.5px; z-index: -1; border-radius: 7.5px; background: var(--mtk-color-bg-surface); }
 .mtk-dotted-outline { position: absolute; left: 0; top: 0; pointer-events: none; fill: none; stroke: var(--mtk-color-line-to-small-card); stroke-width: 1.5; stroke-dasharray: 1 3; stroke-linecap: round; }
-/* the selected card, and a hovered one, rise over their neighbors' outlines at once and sink after them */
+/* selected and hovered cards rise over neighbours' outlines at once and sink after */
 .mtk-card[aria-current], .mtk-card:hover { z-index: 3; transition: none; }
 
-/* the selection outline: one shape behind each card makes the outline and the icon tab, black for the
-   selected card and slate for a hovered one. --mtk-outline-slide is how far the tab side is out, and
-   --mtk-outline-rim the outline's width */
+/* selection outline: one shape behind each card forms the outline and tab, black when selected and slate when hovered */
 @property --mtk-outline-slide { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --mtk-outline-rim { syntax: '<length>'; inherits: false; initial-value: 0px; }
 .mtk-selection-outline { --mtk-outline-slide: 0px; --mtk-outline-rim: 0px; position: absolute; z-index: 2;
@@ -1162,14 +1123,14 @@ const TREE_CSS = `
   background: var(--mtk-color-hovered); color: var(--mtk-color-text-inverse); opacity: 0; pointer-events: none; cursor: pointer;
   transition: --mtk-outline-slide 200ms cubic-bezier(0.22, 1, 0.36, 1), --mtk-outline-rim 0s linear 200ms, opacity 60ms ease-out; }
 .mtk-selection-outline:has(+ .mtk-card:hover) { --mtk-outline-slide: var(--mtk-outline-tab); --mtk-outline-rim: var(--mtk-outline-ring); opacity: 1; transition: --mtk-outline-slide 200ms cubic-bezier(0.22, 1, 0.36, 1), --mtk-outline-rim 0s, opacity 60ms ease-out; }
-/* the selected card's outline is black, and takes the mouse so that it shows the card's pointer; it stays black as it leaves */
+/* selected outline: black and clickable, and stays black as it leaves */
 .mtk-selection-outline:has(+ .mtk-card[aria-current]) { --mtk-outline-slide: var(--mtk-outline-tab); --mtk-outline-rim: var(--mtk-outline-ring); opacity: 1; background: var(--mtk-color-selected); pointer-events: auto; }
 .mtk-selection-outline[data-mtk-leaving] { background: var(--mtk-color-selected); }
-/* a failed card's border reaches outside the card, so the shape starts outside it and draws it again */
+/* a failed card's border sits outside the card, so redraw it */
 .mtk-selection-outline:has(+ .mtk-card[data-mtk-outcome="failed"]) { --mtk-outline-edge-width: 1px; }
-/* the white between the card and the outline, over the border a task area draws, and inside a dotted line */
+/* white between the card and outline */
 .mtk-selection-outline::after { content: ""; --mtk-outline-slide: inherit; --mtk-outline-rim: inherit; position: absolute; box-sizing: border-box; left: calc(var(--mtk-outline-slide) + var(--mtk-outline-rim)); top: var(--mtk-outline-rim); width: calc(var(--mtk-outline-width) + var(--mtk-outline-edge-width, 0px) * 2); height: calc(var(--mtk-outline-height) + var(--mtk-outline-edge-width, 0px) * 2); border: var(--mtk-outline-edge-width, 0px) solid var(--mtk-outline-edge); border-radius: calc(var(--mtk-outline-corner) + var(--mtk-outline-edge-width, 0px)); background: var(--mtk-color-bg-surface); }
-/* the tab's icon centres in the whole strip, the outline included: a pin on the selected card, a swap on a hovered one */
+/* tab icon: a pin on the selected card, a swap on a hovered one */
 .mtk-selection-tab { position: absolute; left: calc(var(--mtk-outline-ring) / 2); top: 50%; width: var(--mtk-outline-tab); height: 24.62px; transform: translateY(-50%); }
 .mtk-selection-tab svg { position: absolute; left: calc(50% - 12.31px); top: 0; width: 24.62px; height: 24.62px; fill: currentColor; }
 .mtk-pin-icon { display: none; }
@@ -1177,10 +1138,8 @@ const TREE_CSS = `
 .mtk-selection-outline:is(:has(+ .mtk-card[aria-current]), [data-mtk-leaving]) .mtk-swap-icon { display: none; }
 @media (prefers-reduced-motion: reduce) { .mtk-card, .mtk-selection-outline { transition: none !important; } }
 
-/* inside a card */
 .mtk-card-header { display: flex; justify-content: space-between; align-items: center; gap: var(--mtk-space-100); }
-/* where the event came from, in a pill of its color: outlined on an action's result, red on a failed card,
-   and plain text on a small card, which has no room for a pill */
+/* origin pill: outlined on action results, red on failed cards, plain text on small cards */
 .mtk-origin-pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: var(--mtk-font-size-275); font-weight: var(--mtk-font-weight-semibold); line-height: 14px; white-space: nowrap;
   background: var(--mtk-pill-failed-background, var(--mtk-pill-result-background, var(--mtk-pill-color)));
   color: var(--mtk-pill-failed-text, var(--mtk-pill-result-text, var(--mtk-color-text-inverse)));
@@ -1194,66 +1153,65 @@ const TREE_CSS = `
 .mtk-card-topic { overflow-wrap: anywhere; }
 .mtk-task-count, .mtk-missing-note, .mtk-nothing-note { color: var(--mtk-color-text-secondary); }
 .mtk-nothing-note { font-style: italic; }
-/* a failed task run's error, in the failed chips' dark red, at most two lines */
+/* failed run's error: dark red, two lines at most */
 .mtk-failure-note { color: var(--mtk-color-critical-deep); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .mtk-icon { flex: none; width: 15.6px; height: 15.6px; fill: currentColor; }
 
-/* a run's actions and log count, as chips */
+/* action and log chips */
 .mtk-run-contents, .mtk-badges { display: flex; flex-wrap: wrap; gap: 3px; }
 .mtk-run-contents > .mtk-nothing-note { width: 100%; }
-/* 2 px before the icon, and the gap's 1 px after it; an icon takes the chip's text color unless a chip says otherwise */
+/* icon takes the chip's text color unless the chip sets one */
 .mtk-chip { display: inline-flex; align-items: flex-start; gap: 1px; max-width: 100%; box-sizing: border-box; padding: 1px 6px 1px 2px; border-radius: var(--mtk-border-radius-150); background: var(--mtk-color-bg-surface-secondary); border: 1px solid var(--mtk-color-border-secondary); line-height: 1.25; }
-/* a long name never widens its card */
+/* long names never widen the card */
 .mtk-chip-label { min-width: 0; overflow-wrap: anywhere; }
 .mtk-chip[data-mtk-kind="action"]:not([data-mtk-outcome="failed"]) > .mtk-icon { color: var(--mtk-color-text-secondary); }
 .mtk-chip[data-mtk-outcome="failed"] { background: var(--mtk-color-critical-tint); border-color: var(--mtk-color-critical-tint-border); color: var(--mtk-color-critical-deep); }
-/* a task run's logs, tinted so they read apart from actions */
+/* log chips tinted apart from actions */
 .mtk-chip[data-mtk-kind="log"] { background: color-mix(in srgb, var(--mtk-color-log) 10%, var(--mtk-color-white)); border-color: color-mix(in srgb, var(--mtk-color-log) 25%, var(--mtk-color-white)); color: var(--mtk-color-log); }
-/* how many times an action ran, after its name */
+/* action repeat count */
 .mtk-chip-count { font-weight: var(--mtk-font-weight-semibold); }
-/* the wait an Event action asked for, after a clock. The action then fills the card's width, so the wait sits at its right edge, on the last line when there is room */
+/* Event action wait: a clock and the time, at the right edge */
 .mtk-scheduled-wait { float: right; display: inline-flex; align-items: center; gap: 1px; margin: 0 0 1px 4px; padding: 0 3px; border-radius: 6px; background: var(--mtk-color-caution-tint); color: var(--mtk-color-caution-deep); white-space: nowrap; }
 .mtk-chip:has(.mtk-scheduled-wait) { width: 100%; padding-right: 2px; }
 .mtk-chip:has(.mtk-scheduled-wait) > .mtk-chip-label { flex: 1; display: flow-root; }
 
-/* badges for a failed, pending or waiting event; a badge with a clock has less room before it */
+/* badges for failed, pending or waiting events */
 .mtk-badge { display: inline-flex; align-items: center; gap: 1px; padding: 1px var(--mtk-space-200); border-radius: var(--mtk-border-radius-150); font-weight: var(--mtk-font-weight-medium); line-height: 1.25; }
 .mtk-badge:has(> .mtk-icon) { padding-left: 3px; }
-/* a retried run: outlined, bold, one line */
+/* retried run: outlined, bold, one line */
 .mtk-badge:is([data-mtk-tone="retried-failed"], [data-mtk-tone="retried"]) { font-weight: var(--mtk-font-weight-semibold); white-space: nowrap; }
 .mtk-badge[data-mtk-tone="retried-failed"] { background: var(--mtk-color-critical-tint); color: var(--mtk-color-critical-deep); box-shadow: inset 0 0 0 1px var(--mtk-color-critical-deep); }
 .mtk-badge[data-mtk-tone="retried"] { color: var(--mtk-color-text); box-shadow: inset 0 0 0 1px var(--mtk-color-text); }
-/* failed actions on a card whose run worked */
+/* failed actions in a run that worked */
 .mtk-badge[data-mtk-tone="critical-soft"] { background: var(--mtk-color-critical-soft); color: var(--mtk-color-critical-deep); }
 .mtk-badge[data-mtk-tone="caution"] { background: var(--mtk-color-caution-tint); color: var(--mtk-color-caution-deep); }
-/* a task run under way: the pale Polaris info blue */
+/* running: pale Polaris info blue */
 .mtk-badge[data-mtk-tone="info"] { background: var(--mtk-color-info-tint); color: var(--mtk-color-info-deep); }
 `;
 
 // ---------- canvas ----------
 
-// a cream canvas with a fine dot grid, no scrollbars
+// cream canvas with a fine dot grid, no scrollbars
 const CANVAS_CSS = `
 .mtk-canvas { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; background-color: var(--mtk-color-canvas); background-image: radial-gradient(circle, var(--mtk-color-canvas-dot) 0.1px, transparent 0.6px); background-size: 3px 3px; outline: none; }
 .mtk-canvas[data-mtk-dragging], .mtk-canvas[data-mtk-dragging] :is(.mtk-card, .mtk-selection-outline) { cursor: grabbing; }
 .mtk-canvas .mtk-tree { position: absolute; left: 0; top: 0; }
 `;
 
-// pan and zoom for the tree, modelled on Make's scenario canvas. scrolling returns 'move' or 'zoom'; reading returns the
-// size the tree opens at
+// pan and zoom, modelled on Make.com's scenario canvas
 function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', reading = () => 1} = {}) {
   const MIN_SCALE = 0.15, MAX_SCALE = 2, DRAG_PX = 4, GLIDE_MS = 250, MARGIN = 16;
-  // the room the view keeps past the chain's edges when it moves by itself: a share of its size, within px limits
+  // margin kept past the chain's edges on automatic moves: a share of the view, within px limits
   const EDGE_SHARE = 0.1, EDGE_MIN = 24, EDGE_MAX = 96;
-  // the view's offset and scale, and the content's unscaled size
+  // view offset and scale, and the content's unscaled size
   let x = 0, y = 0, scale = 1, contentWidth = 0, contentHeight = 0;
-  // where a glide under way ends
+  // target of the glide in progress
   let glide = null, glideTo = null, pointerInside = false;
 
   const clampScale = v => Math.min(MAX_SCALE, Math.max(MIN_SCALE, v));
   const viewWidth = () => canvas.clientWidth;
   const viewHeight = () => canvas.clientHeight;
-  // the dots keep their size on screen; the grid moves with whatever is mid-view, by a drag or a zoom
+  // dots keep their screen size; the grid moves with the view
   const grid = {x: 0, y: 0};
   let seen = null;
   function apply() {
@@ -1280,7 +1238,7 @@ function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', re
     scale = next;
     apply();
   }
-  // the zoom changes along with the position, so every point travels in a straight line
+  // change zoom with position so every point moves in a straight line
   function moveTo(toX, toY, animate, toScale = scale) {
     stopGlide();
     if (!animate || prefersReducedMotion()) { x = toX; y = toY; scale = toScale; apply(); return; }
@@ -1299,7 +1257,7 @@ function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', re
     glide = requestAnimationFrame(step);
   }
 
-  // plain scrolling moves or zooms, as Navigation says; Cmd or Ctrl with it, and a pinch, always zoom
+  // plain scrolling pans or zooms per the Navigation setting; Cmd or Ctrl scrolling and pinches always zoom
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewHeight() : 1;
@@ -1309,7 +1267,7 @@ function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', re
     if (e.ctrlKey || e.metaKey) {
       zoomAt(Math.min(1.5, Math.max(0.66, Math.exp(-dy * 0.01))), px, py);
     } else if (scrolling() === 'zoom') {
-      // one notch is one zoom step, however small its pixel delta
+      // one wheel notch is one zoom step, however small its pixel delta
       const notches = e.wheelDeltaY ? e.wheelDeltaY / 120 : -dy / 100;
       zoomAt(Math.pow(1.15, Math.min(3, Math.max(-3, notches))), px, py);
     } else {
@@ -1320,7 +1278,7 @@ function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', re
     }
   }, {passive: false});
 
-  // drag anywhere to pan, left or middle button; a click without a drag still reaches the cards
+  // drag with the left or middle button to pan; a click without a drag still reaches the cards
   let drag = null, suppressClick = false;
   canvas.addEventListener('pointerdown', e => {
     if (e.button !== 0 && e.button !== 1) return;
@@ -1366,7 +1324,7 @@ function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', re
     if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomAt(0.8, viewWidth() / 2, viewHeight() / 2); }
   });
 
-  // keep the centre of the view in place when the panel is resized
+  // keep the view's centre in place when the panel resizes
   let lastWidth = viewWidth(), lastHeight = viewHeight(), held = false;
   new ResizeObserver(() => {
     const width = viewWidth(), height = viewHeight();
@@ -1375,7 +1333,7 @@ function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', re
     lastHeight = height;
   }).observe(canvas);
 
-  // points passed in are in the content's coordinates; screen points are measured from the canvas's corner
+  // convert content coordinates to screen coordinates, measured from the canvas corner
   const toScreen = (cx, cy) => ({x: x + cx * scale, y: y + cy * scale});
   // move the view so a content point lands on a screen point
   function pin(cx, cy, sx, sy) {
@@ -1384,12 +1342,11 @@ function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', re
     y = sy - cy * scale;
     apply();
   }
-  // the size the tree opens at and a double-click zooms to
+  // zoom the tree opens at and a double-click zooms to
   const readingScale = () => clampScale(reading());
-  // room kept between the chain and the view's edge: a share of the view, within limits
+  // margin between the chain and the view's edge
   const padFor = size => Math.min(EDGE_MAX, Math.max(EDGE_MIN, size * EDGE_SHARE));
-  // a view position moved so the chain doesn't stop short of an edge: along a side where the chain
-  // fits, it's centred, and otherwise its edges stay outside the padding
+  // centre the chain on any axis where it fits; otherwise keep its edges outside the margin
   function settle(toX, toY, s) {
     const along = (to, view, content) => {
       const pad = padFor(view), size = content * s;
@@ -1398,8 +1355,7 @@ function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', re
     };
     return [along(toX, viewWidth(), contentWidth), along(toY, viewHeight(), contentHeight)];
   }
-  // a height in the middle of the view, moved sideways only as far as it takes to show the span from left to right,
-  // kept to the chain's edges
+  // keep the height mid-view and move sideways only enough to show the span
   function followTarget(left, right, cy) {
     const from = glideTo || {x};
     let toX = from.x;
@@ -1407,7 +1363,7 @@ function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', re
     if (toX + left * scale < MARGIN) toX = MARGIN - left * scale;
     return settle(toX, viewHeight() / 2 - cy * scale, scale);
   }
-  // a point in the middle of the view at the reading size, kept to the chain's edges; at that size already, as follow
+  // zoom to the reading size around a point, kept to the chain's edges
   function zoomTo(left, right, cy) {
     const s = readingScale();
     if (Math.abs(s - (glideTo || {scale}).scale) < 0.005) { follow(left, right, cy); return; }
@@ -1418,14 +1374,14 @@ function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', re
     const [toX, toY] = followTarget(left, right, cy);
     moveTo(toX, toY, true);
   }
-  // whether the view is, or is gliding to, where follow would take it
+  // whether the view is at, or gliding to, where follow would go
   function followed(left, right, cy) {
     const at = glideTo || {x, y, scale};
     if (Math.abs(at.scale - scale) > 0.005) return false;
     const [toX, toY] = followTarget(left, right, cy);
     return Math.abs(at.x - toX) < 2 && Math.abs(at.y - toY) < 2;
   }
-  // all of the content in view
+  // fit all content in view
   function fit(animate) {
     const s = clampScale(Math.min(1, (viewWidth() - MARGIN * 2) / contentWidth, (viewHeight() - MARGIN * 2) / contentHeight));
     moveTo((viewWidth() - contentWidth * s) / 2, (viewHeight() - contentHeight * s) / 2, animate, s);
@@ -1433,30 +1389,28 @@ function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', re
 
   return {
     toScreen, pin, zoomTo, follow, followed, fit,
-    // glide a point to the middle of the view at the current zoom, kept to the chain's edges
+    // glide a point to the middle of the view at the current zoom
     center(cx, cy) {
       const [toX, toY] = settle(viewWidth() / 2 - cx * scale, viewHeight() / 2 - cy * scale, scale);
       moveTo(toX, toY, true);
     },
     get scale() { return scale; },
-    // one 1% step in or out, around the middle of the view
+    // zoom 1% in or out around the view's middle
     step(way) {
       const next = clampScale((Math.round(scale * 100) + way) / 100);
       zoomAt(next / scale, viewWidth() / 2, viewHeight() / 2);
     },
     setSize(width, height) { contentWidth = width; contentHeight = height; },
-    // while held, a resize leaves the view to the caller
+    // while held, resizes leave the view to the caller
     hold(on) { held = on; },
-    // the first view: the selected card in the middle at the reading size, kept to the chain's edges; all of the
-    // content when nothing is selected
+    // first view: the selected card mid-view at reading size, or all content if nothing is selected
     open(at) {
       if (!at) { fit(false); return; }
       const s = readingScale();
       const [toX, toY] = settle(viewWidth() / 2 - at.x * s, viewHeight() / 2 - at.y * s, s);
       moveTo(toX, toY, false, s);
     },
-    // remembers where the cards are on screen, nearest the middle first. After a redraw, the returned
-    // function puts the first of them that is still there back in its place
+    // record on-screen card positions, nearest the middle first; the returned function restores the first card still present
     holdMiddle(positions) {
       const away = p => Math.hypot(p.at.x - viewWidth() / 2, p.at.y - viewHeight() / 2);
       const before = Object.entries(positions).map(([id, p]) => ({id, at: toScreen(p.x, p.y)})).sort((a, b) => away(a) - away(b));
@@ -1465,8 +1419,7 @@ function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', re
         if (card) pin(next[card.id].x, next[card.id].y, card.at.x, card.at.y);
       };
     },
-    // remembers where a card's top is on screen, when any of the card shows. After a redraw, the returned function puts
-    // its top back in that place, so a card that grew grows downward; it gives false when the card is gone
+    // record a card's top on screen; the returned function restores it, or returns false if the card is gone
     holdCard(id, positions) {
       const p = positions[id];
       if (!p) return null;
@@ -1479,13 +1432,12 @@ function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', re
         return true;
       };
     },
-    // the view held still across a redraw: the selected card in its place when any of it is on screen, and otherwise
-    // the card nearest the middle
+    // hold the view across a redraw: keep the selected card in place if visible, otherwise the card nearest the middle
     holdView(positions, selected) {
       const card = selected ? this.holdCard(selected, positions) : null, middle = this.holdMiddle(positions);
       return next => { if (!(card && card(next))) middle(next); };
     },
-    // glide to a card only when part of it is off screen or its centre is near an edge; a little above the middle of a tall view
+    // glide to a card only if it's partly off screen or near an edge
     ensureVisible(cx, cy, width = 0, height = 0) {
       const near = 60, at = toScreen(cx, cy), halfWidth = width * scale / 2 + MARGIN, halfHeight = height * scale / 2 + MARGIN;
       const cut = at.x - halfWidth < 0 || at.x + halfWidth > viewWidth() || at.y - halfHeight < 0 || at.y + halfHeight > viewHeight();
@@ -1499,7 +1451,7 @@ function createCanvasView(canvas, content, {onZoom, scrolling = () => 'zoom', re
 // ---------- buttons ----------
 
 function createControls() {
-  // the label shows as a tooltip, except on a button whose menu opens as the mouse comes over it
+  // show the label as a tooltip, except on buttons whose menu opens on hover
   function setLabel(button, label) {
     if (!('mtkHoverMenu' in button.dataset)) button.dataset.mtkTooltip = label;
     button.setAttribute('aria-label', label);
@@ -1516,18 +1468,15 @@ function createControls() {
     return button;
   }
 
-  // an icon that drops down a list of choices. Its button has a tooltip, and a click opens or closes the list. With hover,
-  // there's no tooltip: a mouse over the button opens the list, which closes a moment after the mouse leaves both, and a
-  // click, a tap or the keyboard opens it too. Choosing a plain button in it, Escape or a press elsewhere closes it, and
-  // choosing a setting leaves it open. onOpen runs as the list opens
+  // menu closes this long after the mouse leaves a hover menu
   const MENU_CLOSE_DELAY = 250;
-  // onClick, when given, is what a click on the button does, in place of opening the list
+  // icon button with a dropdown list; onClick replaces opening the list, and hover menus open on mouse-over
   function menu(name, label, items, hover, onOpen, onClick) {
     const wrapper = htmlElement('span', 'mtk-menu'), list = htmlElement('div', 'mtk-menu-list');
     let closing = null;
     const show = open => {
       clearTimeout(closing);
-      // a grayed-out button's menu doesn't open
+      // disabled buttons don't open their menu
       if (open && button.disabled) open = false;
       list.hidden = !open;
       button.setAttribute('aria-expanded', String(open));
@@ -1545,7 +1494,7 @@ function createControls() {
         clearTimeout(closing);
         closing = setTimeout(() => show(false), MENU_CLOSE_DELAY);
       });
-      // another button in the same group closes it at once
+      // close at once when another button in the group opens
       wrapper.mtkClose = () => show(false);
     }
     list.setAttribute('role', 'menu');
@@ -1557,7 +1506,7 @@ function createControls() {
     wrapper.append(button, list);
     return wrapper;
   }
-  // a dialog over what it belongs to, on a gray veil: a press on the veil or Escape closes it
+  // dialog on a gray backdrop; a click on the backdrop or Escape closes it
   function dialog(label, close) {
     const box = htmlElement('div', 'mtk-dialog-backdrop');
     box.hidden = true;
@@ -1569,17 +1518,17 @@ function createControls() {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) close(); });
     return {box, dialog: panel};
   }
-  // words with **keywords** in bold
+  // text with **keywords** in bold
   function richText(text) {
     return String(text).split('**').map((part, i) => (i % 2 ? htmlElement('strong', null, part) : document.createTextNode(part)));
   }
-  // a menu section: a heading in capitals right on top of what it holds
+  // menu section with a heading in capitals
   function menuSection(heading, ...items) {
     const section = htmlElement('div', 'mtk-menu-section');
     section.append(htmlElement('p', 'mtk-menu-heading', heading), ...items);
     return section;
   }
-  // one of a set, as its icon and words. The chosen one is a slate pill, so a choice reads apart from an action
+  // one option of a set; the chosen one is a slate pill
   function option(label, onClick, iconName) {
     const item = htmlElement('button', 'mtk-menu-option');
     item.type = 'button';
@@ -1592,13 +1541,12 @@ function createControls() {
     item.addEventListener('click', onClick);
     return item;
   }
-  // a set of options, stacked
   function options(...items) {
     const list = htmlElement('div', 'mtk-menu-options');
     list.append(...items);
     return list;
   }
-  // a flat checkbox: a gray hairline square, solid dark with a white tick when on
+  // flat checkbox: gray outline, dark with a white tick when on
   function checkbox(label, onClick, role = 'checkbox') {
     const item = htmlElement('button', 'mtk-checkbox');
     item.type = 'button';
@@ -1612,22 +1560,22 @@ function createControls() {
     return item;
   }
   const setChecked = (item, on) => item.setAttribute('aria-checked', String(!!on));
-  // a small note under what it explains, which wraps to the menu's width instead of widening it
+  // note under a menu item, wrapping to the menu's width
   const menuNote = text => {
     const note = htmlElement('div', 'mtk-menu-note');
     if (text) note.append(...richText(text));
     return note;
   };
 
-  // what plain scrolling does: 'move', which a saved 'pan' was, or 'zoom'
+  // what plain scrolling does: 'move' or 'zoom'; an old saved 'pan' means 'move'
   const scrollMode = value => (value === 'move' || value === 'pan' ? 'move' : 'zoom');
-  // the key that turns scrolling into zooming, by its name on this system
+  // name of the zoom modifier key on this system
   function zoomKey() {
     const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
     return /mac/i.test(platform) ? '⌘' : 'Ctrl';
   }
   const NAVIGATION = [['move', '**Pan** when scrolling', 'move'], ['zoom', '**Zoom** when scrolling', 'zoomIn']];
-  // the Navigation section of Settings: the two choices, and a note saying how to do the other thing
+  // Navigation section of Settings: two choices and a note on the other gesture
   function navigationSection(values, onChange) {
     const items = NAVIGATION.map(([mode, label, iconName]) => option(label, () => { onChange('scrolling', mode); sync(); }, iconName));
     const note = menuNote();
@@ -1641,32 +1589,29 @@ function createControls() {
     return menuSection('Navigation', options(...items), note);
   }
 
-  // the tree's canvas view, with the buttons that change only the view
-  // values holds hideEmpty, layout, scrolling and readingZoom; selected returns the current card's centre and size, and reach how far
-  // its outline reaches past its sides; onScale hears every change of zoom
+  // canvas view and its view buttons
   const LAYOUTS = [['centered', '**Balance** branches'], ['straight', '**Align** on longest branch']];
-  // whether results with no actions are hidden, its words and its icon
+  // empty results setting: value, label and icon
   const EMPTY = [[false, '**Show** empty results', 'shown'], [true, '**Hide** empty results', 'hidden']];
   function viewButtons({canvas, tree, values, onChange, selected, reach = {left: 0, right: 0}, onScale}) {
-    // each menu's button shows the choice in use, and its list marks it
+    // each menu button shows the current choice, and its list marks it
     const layoutChoices = LAYOUTS.map(([name, label]) => option(label, () => change('layout', name), name));
-    // a click on either button moves to its next choice; the mouse over it still opens the list
+    // a click on the button moves to the next choice; hovering still opens the list
     const nextLayout = () => change('layout', LAYOUTS[(LAYOUTS.findIndex(([name]) => name === (values.layout || 'centered')) + 1) % LAYOUTS.length][0]);
     const layoutMenu = menu('centered', 'Layout', [options(...layoutChoices)], true, () => sameWidth(), nextLayout);
     const layout = layoutMenu.querySelector('.mtk-icon-button');
     const emptyChoices = EMPTY.map(([hide, label, name]) => option(label, () => change('hideEmpty', hide), name));
     const emptyMenu = menu('shown', 'Empty Results', [options(...emptyChoices)], true, () => sameWidth(), () => change('hideEmpty', !values.hideEmpty));
     const empty = emptyMenu.querySelector('.mtk-icon-button');
-    // following: a click on a card glides it into place. It stays on until the button turns it off
+    // following: a click on a card glides it into place; stays on until turned off
     let following = true;
     const setFollowing = on => { following = on; focus.toggleAttribute('data-mtk-tracking', on); };
-    // the selected card's span from left to right, with its outline, and its height
+    // selected card's width with its outline, and its height
     const span = () => {
       const at = selected();
       return at && [at.x - at.width / 2 - reach.left, at.x + at.width / 2 + reach.right, at.y];
     };
-    // turns following on and glides the card into place; with following on, glides it back, or turns following off
-    // when it's in place. The clicks of a double-click leave it to the double-click
+    // turn following on and glide to the card; if already following, glide back or turn it off; ignore clicks that are part of a double-click
     const focus = iconButton('focus', 'Follow Selection', ev => {
       const at = span();
       if (ev.detail > 1 || !at) return;
@@ -1694,7 +1639,7 @@ function createControls() {
       sync();
       sameWidth();
     }
-    // the two menus take the wider one's width, so moving between them doesn't jolt
+    // give both menus the wider width so switching doesn't jump
     function sameWidth() {
       const lists = [emptyMenu, layoutMenu].map(m => m.querySelector('.mtk-menu-list'));
       const widths = lists.map(list => {
@@ -1710,8 +1655,7 @@ function createControls() {
     sync();
     const group = htmlElement('div', 'mtk-button-group');
     group.append(emptyMenu, layoutMenu, focus, fit);
-    // the mouse moving onto another button closes an open menu at once, and opens that button's menu if it has one;
-    // the pill's edge and padding, on the way to a menu, close nothing
+    // moving onto another button closes the open menu and opens that button's menu
     group.addEventListener('pointerover', e => {
       const over = e.target.closest('.mtk-icon-button, .mtk-menu');
       if (!over) return;
@@ -1721,89 +1665,89 @@ function createControls() {
     return {view, group, empty, layout, setFollowing, get following() { return following; }};
   }
 
-  // a tooltip is centred on its button, and moved over only as far as it takes to stay on the panel
+  // centre a tooltip on its button, shifted only enough to stay on the panel
   function placeTooltip(e) {
     const button = e.target.closest && e.target.closest('.mtk-icon-button[data-mtk-tooltip]');
     if (!button) return;
     const style = getComputedStyle(button, '::after');
-    // a page's own styles decide whether the width already counts the padding
+    // add padding unless the page's box-sizing already includes it
     const width = parseFloat(style.width) + (style.boxSizing === 'border-box' ? 0 : parseFloat(style.paddingLeft) + parseFloat(style.paddingRight));
-    // the exported page has no panel: its tooltips stay on the page
+    // exported pages have no panel, so tooltips stay on the page
     const panel = button.closest('.mtk-panel');
     const edges = panel ? panel.getBoundingClientRect() : {left: 0, right: document.documentElement.clientWidth};
     const at = button.getBoundingClientRect(), margin = 4;
     const left = at.left + (at.width - width) / 2;
     button.style.setProperty('--mtk-tooltip-shift', Math.max(edges.left + margin - left, Math.min(0, edges.right - margin - left - width)) + 'px');
   }
-  // a click can change a tooltip's words, so it is placed again
+  // re-place on click, as a click can change a tooltip's text
   for (const type of ['pointerover', 'focusin', 'click']) document.addEventListener(type, placeTooltip);
 
   return {setLabel, setIcon, iconButton, menu, dialog, menuSection, option, options, checkbox, setChecked, menuNote, scrollMode, navigationSection, viewButtons};
 }
 
-// the canvas's area, icon buttons and their tooltips, shared by the panel and the exported file
+// canvas area, icon buttons and tooltips, shared by the panel and exported page
 const BUTTONS_CSS = `
-/* keyboard focus: a blue ring, inside the controls that sit edge to edge and outside the rest */
+/* keyboard focus ring: inside controls that sit edge to edge, outside the rest */
 :is(.mtk-icon-button, .mtk-menu-option, .mtk-segment):focus-visible { outline: 2px solid var(--mtk-color-border-focus); outline-offset: -2px; }
 :is(.mtk-button, .mtk-checkbox, .mtk-dialog-link, .mtk-launch-button, .mtk-status-message, .mtk-progress-close):focus-visible { outline: 2px solid var(--mtk-color-border-focus); outline-offset: 1px; }
 .mtk-checkbox:focus-visible { border-radius: var(--mtk-border-radius-100); }
-/* flat buttons with words: white with a hairline, or solid dark for the one that acts */
+/* text buttons: white with a hairline, or solid dark for the primary action */
 .mtk-button { height: 28px; padding: 0 var(--mtk-space-300); border: 0; border-radius: var(--mtk-border-radius-200); background: var(--mtk-button-primary-fill, var(--mtk-color-bg-surface)); color: var(--mtk-button-primary-color, var(--mtk-color-text)); box-shadow: inset 0 0 0 1px var(--mtk-button-primary-ring, var(--mtk-color-border)); font: inherit; font-weight: var(--mtk-font-weight-medium); cursor: pointer; }
 .mtk-button:hover:not(:disabled) { background: var(--mtk-button-primary-hover-fill, var(--mtk-color-bg-surface-hover)); }
 .mtk-button:disabled { opacity: 0.45; cursor: default; }
 .mtk-button:empty { display: none; }
 .mtk-button[data-mtk-primary] { --mtk-button-primary-fill: var(--mtk-color-bg-fill-brand); --mtk-button-primary-hover-fill: var(--mtk-color-primary-hover); --mtk-button-primary-color: var(--mtk-color-text-inverse); --mtk-button-primary-ring: transparent; }
-/* headings in capitals: a menu's sections, a dialog's sections and the danger frame's bar */
+/* headings in capitals */
 :is(.mtk-menu-heading, .mtk-dialog-heading, .mtk-danger-bar) { font-size: 11px; font-weight: var(--mtk-font-weight-semibold); letter-spacing: 0.02em; text-transform: uppercase; }
-/* notes, in menus and dialogs: small and muted, with their bold words in the text color */
+/* notes: small and muted, with bold words in the text color */
 :is(.mtk-menu-note, .mtk-dialog-note) { color: var(--mtk-color-text-secondary); font-size: 11.5px; }
 :is(.mtk-menu-note, .mtk-dialog-note) strong { color: var(--mtk-color-text); font-weight: var(--mtk-font-weight-semibold); }
 .mtk-canvas-area { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .mtk-canvas-area .mtk-canvas { flex: 1; min-height: 0; }
-/* the background shows the strongest state: a rebuild waiting to be confirmed, then hovered or open */
+/* background shows the strongest state: confirming, then hovered or open */
 .mtk-icon-button { position: relative; width: 28px; height: 28px; flex: none; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--mtk-border-radius-200); background: var(--mtk-button-confirming-background, var(--mtk-button-hover-background, transparent)); color: var(--mtk-button-confirming-color, var(--mtk-color-text)); cursor: pointer; }
 .mtk-icon-button:is(:hover, [aria-expanded="true"]) { --mtk-button-hover-background: var(--mtk-color-bg); }
 .mtk-icon-button:disabled { cursor: default; }
 .mtk-icon-button:disabled > svg { opacity: 0.4; }
 .mtk-icon-button svg { width: 20px; height: 20px; fill: currentColor; }
 .mtk-icon-button[data-mtk-tracking] svg { fill: var(--mtk-color-active); }
-/* tooltips sit centred under their button; --mtk-tooltip-shift keeps one by an edge on the panel. An open menu takes the tooltip's place */
+/* tooltips centre under their button; --mtk-tooltip-shift keeps edge ones on the panel; an open menu hides the tooltip */
 .mtk-icon-button[data-mtk-tooltip]::after { content: attr(data-mtk-tooltip); position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(calc(-50% + var(--mtk-tooltip-shift, 0px))); z-index: 20; padding: 4px 8px; border-radius: var(--mtk-border-radius-200); background: var(--mtk-button-confirming-background, var(--mtk-color-bg-surface)); color: var(--mtk-button-confirming-color, var(--mtk-color-text)); box-shadow: var(--mtk-shadow-popover), 0 0 0 1px var(--mtk-button-confirming-ring, var(--mtk-color-border)); font-size: var(--mtk-font-size-300); font-weight: var(--mtk-button-confirming-weight, 400); line-height: 1.35; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 100ms ease-out; }
 .mtk-icon-button[data-mtk-tooltip]:is(:hover, :focus-visible):not([aria-expanded="true"])::after { opacity: 1; }
-/* pills of buttons stacked in the canvas's corner: 2 px of white inside the outline, and concentric corners. Their tooltips open to the left */
+/* button groups stacked in the canvas corner; their tooltips open to the left */
 .mtk-corner-buttons { position: absolute; right: 12px; bottom: 12px; z-index: 3; display: flex; flex-direction: column; gap: 8px; }
 .mtk-button-group { display: flex; flex-direction: column; gap: 2px; padding: 2px; border: 1px solid var(--mtk-color-border); border-radius: calc(var(--mtk-border-radius-200) + 3px); background: var(--mtk-color-bg-surface); box-shadow: var(--mtk-shadow-100); }
 .mtk-button-group .mtk-icon-button[data-mtk-tooltip]::after { top: 50%; left: auto; right: calc(100% + 8px); transform: translateY(-50%); }
-/* menus: a list under their button, or to its left in the corner's groups, only as wide as what it holds */
+/* menu lists open under their button, or to the left in corner groups */
 .mtk-menu { position: relative; display: inline-flex; }
 .mtk-menu-list { position: absolute; top: 34px; right: 0; z-index: 10; width: max-content; padding: var(--mtk-space-400); border-radius: var(--mtk-border-radius-300); background: var(--mtk-color-bg-surface); box-shadow: var(--mtk-shadow-popover), 0 0 0 1px var(--mtk-color-border); color: var(--mtk-color-text); font-family: var(--mtk-font-family-sans); font-size: var(--mtk-font-size-325); font-weight: 400; line-height: 1.35; }
 .mtk-menu-list[hidden] { display: none; }
-/* the toolbar's menus hold one group each, so they sit in a tighter frame */
+/* tighter frame for toolbar menus */
 .mtk-button-group .mtk-menu-list { top: auto; bottom: -3px; right: calc(100% + 8px); padding: 10px var(--mtk-space-300); }
-/* an unseen bridge over the 8 px between a toolbar menu and its button, so the mouse can cross it */
+/* invisible bridge over the gap between a toolbar menu and its button */
 .mtk-button-group .mtk-menu-list::after { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 8px; }
 .mtk-menu-section { display: grid; gap: var(--mtk-space-100); }
 .mtk-menu-section + .mtk-menu-section { margin-top: var(--mtk-space-400); }
 .mtk-menu-heading { margin: 0; color: var(--mtk-color-text-secondary); }
-/* options stacked, reaching 6 px into the menu's padding so their icons line up with the heading */
+/* options reach into the menu padding so icons line up with the heading */
 .mtk-menu-options { display: grid; gap: 2px; margin: -2px -6px 0; }
-/* an option: the chosen one is a slate pill with white words and icon; others take the hover gray */
+/* option: chosen is a slate pill with white text; others turn gray on hover */
 .mtk-menu-option { display: flex; align-items: center; gap: 6px; margin: 0; padding: 4px 6px; border: 0; border-radius: var(--mtk-border-radius-150); background: var(--mtk-option-chosen-background, var(--mtk-option-hover-background, transparent)); color: var(--mtk-option-chosen-color, inherit); font: inherit; font-weight: var(--mtk-option-chosen-weight, var(--mtk-font-weight-regular)); text-align: left; white-space: nowrap; cursor: pointer; }
 .mtk-menu-option:hover { --mtk-option-hover-background: var(--mtk-color-bg); }
 .mtk-menu-option[aria-checked="true"] { --mtk-option-chosen-background: var(--mtk-color-chosen); --mtk-option-chosen-color: var(--mtk-color-text-inverse); --mtk-option-chosen-weight: var(--mtk-font-weight-medium); }
-/* the 20 px icon box is pulled in 2 px before and 5.9 px after, so the words sit 3.6 px from the icon */
+/* pull the icon box in so text sits 3.6px from the icon */
 .mtk-menu-option > svg { width: 20px; height: 20px; margin: 0 -5.9px 0 -2px; }
-/* icons that sit high in their box are nudged down, in em so the nudge scales with the words */
+/* nudge down icons that sit high in their box */
 .mtk-menu-option > svg:is([data-mtk-icon="shown"], [data-mtk-icon="hidden"]) { transform: translateY(0.054em); }
 .mtk-menu-option > svg[data-mtk-icon="move"] { transform: translateY(0.038em); }
-/* the keyword of a choice, and of a note, in bold */
+/* bold keywords in choices and notes */
 .mtk-menu-list strong { font-weight: var(--mtk-font-weight-semibold); }
-/* a menu's note is as wide as the choices above it */
+/* notes match the width of the choices above */
 .mtk-menu-note { width: 0; min-width: 100%; }
-/* about 4 to 5 px under the words it explains: under the last pill, and pulled up under a checkbox */
+/* space notes about 4px under the item they explain */
 .mtk-menu-options + .mtk-menu-note { margin-top: 1px; }
 .mtk-checkbox + .mtk-menu-note { margin-top: -3px; }
-/* a flat checkbox: a gray hairline square, solid dark with a white tick when on, grayed out when it can't be changed */
+/* flat checkbox: gray outline, dark with a white tick when on, grayed when locked */
 .mtk-checkbox { display: flex; align-items: center; gap: 6px; margin: 0; padding: 3px 0; border: 0; background: none; color: var(--mtk-checkbox-disabled-color, inherit); font: inherit; text-align: left; cursor: pointer; }
 .mtk-checkbox:disabled { --mtk-checkbox-disabled-color: var(--mtk-color-text-disabled); --mtk-checkbox-disabled-edge: var(--mtk-color-checkbox-disabled-border); --mtk-checkbox-disabled-fill: var(--mtk-color-bg-surface-secondary); cursor: default; }
 .mtk-checkbox[aria-checked="true"] { --mtk-checkbox-checked: var(--mtk-color-bg-fill-brand); }
@@ -1813,15 +1757,15 @@ const BUTTONS_CSS = `
   background: var(--mtk-checkbox-disabled-checked, var(--mtk-checkbox-disabled-fill, var(--mtk-checkbox-checked, var(--mtk-color-bg-surface)))); }
 .mtk-checkbox-box > svg { width: 14px; height: 14px; fill: var(--mtk-color-text-inverse); visibility: hidden; }
 .mtk-checkbox[aria-checked="true"] .mtk-checkbox-box > svg { visibility: visible; }
-/* dialogs, over what they belong to on a gray veil: the panel's export dialog and the exported page's data */
+/* dialogs on a gray backdrop: the export dialog and the exported page's data */
 .mtk-dialog-backdrop { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: var(--mtk-space-400); background: var(--mtk-color-backdrop); }
 .mtk-dialog-backdrop[hidden] { display: none; }
 .mtk-dialog { width: min(340px, 100%); max-height: 100%; overflow: auto; box-sizing: border-box; padding: var(--mtk-space-400); border-radius: var(--mtk-border-radius-300); background: var(--mtk-color-bg-surface); box-shadow: var(--mtk-shadow-popover), 0 0 0 1px var(--mtk-color-border); color: var(--mtk-color-text); font-family: var(--mtk-font-family-sans); font-size: var(--mtk-font-size-325); font-weight: 400; line-height: 1.35; }
 .mtk-dialog-title { margin: 0 0 var(--mtk-space-200); font-size: var(--mtk-font-size-350); font-weight: var(--mtk-font-weight-semibold); }
 .mtk-dialog-buttons { display: flex; justify-content: flex-end; gap: var(--mtk-space-200); margin-top: var(--mtk-space-400); }
-/* rebuild, waiting for its second click: red, and so is its tooltip */
+/* rebuild awaiting its second click: red, tooltip included */
 .mtk-icon-button[data-mtk-confirming] { --mtk-button-confirming-background: var(--mtk-color-critical); --mtk-button-confirming-color: var(--mtk-color-text-inverse); --mtk-button-confirming-weight: var(--mtk-font-weight-semibold); --mtk-button-confirming-ring: transparent; }
-/* in its pill, the red reaches 1 px into the white ring all round, without moving anything */
+/* red fills the 1px white ring inside its group, without shifting anything */
 .mtk-button-group > .mtk-icon-button[data-mtk-confirming] { box-shadow: 0 0 0 1px var(--mtk-color-critical); }
 `;
 
@@ -1830,14 +1774,14 @@ const BUTTONS_CSS = `
 (function () {
   'use strict';
 
-  // only the Mechanic frame directly inside Shopify admin, not frames nested in it
+  // run only in the Mechanic frame directly inside Shopify admin
   if (window.top === window || window.parent !== window.top) return;
 
   const pageWindow = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
-  // the panel's slide; the longest gap within a double-click
+  // panel slide duration; longest gap within a double-click
   const SLIDE_MS = 200, DOUBLE_CLICK_MS = 1000;
   const MAX_EVENTS = 400, CONCURRENT_EVENTS = 4;
-  // how long a saved chain outlasts its last activity, and how long task names are kept
+  // how long saved chains outlast their last activity; how long task names are cached
   const KEEP_MS = 21 * 24 * 3600e3, TASK_NAMES_MAX_AGE = 24 * 3600e3;
   const EASE_OUT = 'cubic-bezier(0.33, 1, 0.68, 1)';
   const EVENT_PATH = /^\/events\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i;
@@ -1845,7 +1789,7 @@ const BUTTONS_CSS = `
   const renderer = createTreeRenderer();
   const controls = createControls();
 
-  // values Shopify passes the app on load; client-side navigation can drop them from the URL
+  // Shopify's launch parameters; client-side navigation can drop them from the URL
   const initialParams = new URLSearchParams(location.search);
   const config = () => (pageWindow.shopify && pageWindow.shopify.config) || {};
   const shopDomain = () => config().shop || initialParams.get('shop') || 'shop';
@@ -1861,7 +1805,7 @@ const BUTTONS_CSS = `
     for (let i = 0; i < 100 && !(pageWindow.shopify && pageWindow.shopify.idToken); i++) await new Promise(r => setTimeout(r, 100));
     if (!(pageWindow.shopify && pageWindow.shopify.idToken)) throw new Error('Shopify App Bridge is not available on this page');
   }
-  // the session token says when it expires
+  // read the session token's expiry
   function tokenExpiry(value) {
     try {
       return JSON.parse(atob(value.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000;
@@ -1869,13 +1813,13 @@ const BUTTONS_CSS = `
       return Date.now() + 30e3;
     }
   }
-  // one request at a time, shared by every request waiting for a token
+  // one token request at a time, shared by every caller
   function requestToken() {
     if (!tokenRequest) {
       tokenRequest = (async () => {
         await waitForShopify();
         const fresh = await pageWindow.shopify.idToken();
-        // App Bridge hands back its saved token until shortly after it expires, so a repeat is asked for again a second later
+        // App Bridge returns its saved token until shortly after expiry, so ask again in a second if it's unchanged
         tokenExpires = fresh === token ? Date.now() + 1e3 : tokenExpiry(fresh);
         token = fresh;
         return fresh;
@@ -1883,11 +1827,11 @@ const BUTTONS_CSS = `
     }
     return tokenRequest;
   }
-  // a token is used until it expires
+  // reuse the token until it expires
   async function getToken() {
     return token && Date.now() < tokenExpires ? token : requestToken();
   }
-  // Mechanic's answer for one event: the record, wrapped or not
+  // Mechanic returns an event record wrapped or not
   const recordOf = response => response.event || response;
   async function api(path) {
     if (!apiBase) {
@@ -1896,7 +1840,7 @@ const BUTTONS_CSS = `
     }
     const send = async () => pageWindow.fetch(apiBase + path, {headers: {Authorization: 'Bearer ' + (await getToken()), Accept: 'application/json'}, credentials: 'include'});
     let response = await send();
-    // a refused token is replaced and the request sent once more
+    // on 401, get a fresh token and retry once
     if (response.status === 401) {
       tokenExpires = 0;
       response = await send();
@@ -1912,11 +1856,10 @@ const BUTTONS_CSS = `
   }
 
   // ---------- full records, for the full export ----------
-  // Every answer from Mechanic is kept as it came, for the chain on screen only, up to FULL_LIMIT_MB.
-  // Past it, nothing more is kept for that chain and a full export reads it all again
+  // keep Mechanic's raw answers for the chain on screen, up to FULL_LIMIT_MB; past that, a full export reads everything again
   const FULL_LIMIT_MB = 500;
   const kept = {records: new Map(), size: 0, full: false};
-  // bytes a text takes in Chrome: one a character, or two for every character once one is past Latin-1
+  // bytes a string takes in Chrome: 1 per character, or 2 once any character is beyond Latin-1
   const textBytes = text => text.length * (/[^\x00-\xff]/.test(text) ? 2 : 1);
   function keepRecord(path, text) {
     if (kept.full) return;
@@ -1930,13 +1873,13 @@ const BUTTONS_CSS = `
       log('full records over ' + FULL_LIMIT_MB + ' MB; a full export will read them again');
     }
   }
-  // another chain is on its way to the screen
+  // drop kept records when another chain loads
   function forgetRecords() {
     kept.records.clear();
     kept.size = 0;
     kept.full = false;
   }
-  // after a load: how much is kept, and the largest answer
+  // log how much is kept, and the largest answer
   function logRecordSize() {
     let largest = ['', ''];
     for (const entry of kept.records) if (textBytes(entry[1]) > textBytes(largest[1])) largest = entry;
@@ -1949,13 +1892,13 @@ const BUTTONS_CSS = `
   const hostOf = url => { try { return new URL(url).hostname; } catch (err) { return null; } };
   const isObject = o => !!o && typeof o === 'object' && !Array.isArray(o);
 
-  // the field a Shopify request calls first, with quoted values and comments removed
+  // first field a Shopify request calls, ignoring quoted values and comments
   function shopifyOperation(options) {
     const query = typeof options === 'string' ? options : isObject(options) && typeof options.query === 'string' ? options.query : '';
     const text = query.replace(/"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|#[^\n]*/g, ' ');
     return (text.match(/\{\s*(?:[A-Za-z_]\w*\s*:\s*)?([A-Za-z_]\w*)/) || [])[1] || null;
   }
-  // the time an Event action asked for: Unix seconds, or anything that parses as a time
+  // time an Event action scheduled: Unix seconds or any parsable time
   function scheduledTime(value) {
     if (value == null || value === '') return null;
     const time = /^\d+$/.test(String(value)) ? Number(value) * 1000 : Date.parse(value);
@@ -1964,27 +1907,26 @@ const BUTTONS_CSS = `
 
   function slimEvent(e) {
     const first = Array.isArray(e.human_reference) && typeof e.human_reference[0] === 'string' ? e.human_reference[0] : '';
-    // the type of action an action result came from
+    // action type the result came from
     const of = (first.match(/"([a-z_]+)"/i) || [])[1] || null;
-    // an order's number; other references can hold a customer's details
+    // keep only order numbers; other references can contain customer details
     const ref = /^[A-Za-z ]{0,30}#[A-Za-z0-9-]*\d$/.test(first) ? first : null;
     return {ref, id: e.id, parent: e.parent_event_id || null, topic: e.topic, source: e.source || null, of, created_at: e.created_at, completed_at: e.completed_at || null, run_stopped_at: null, children: e.child_event_ids || [], task_runs: []};
   }
-  // when an event's own event runs have all stopped, or null. Read before its task runs, as Mechanic creates those before
-  // it saves the stop
+  // when all of an event's event runs stopped, or null; read before task runs, as Mechanic creates those before saving the stop
   async function eventRunsStopped(id) {
     try {
       const list = await api('/events/runs?event_id=' + encodeURIComponent(id));
       const runs = list.event_runs || [];
       return runs.length && runs.every(r => r.stopped_at) ? runs.map(r => r.stopped_at).sort().pop() : null;
     } catch (err) {
-      // without it, the event waits for Mechanic's finished time as before
+      // on failure, fall back to Mechanic's completed time
       if (err.stopped) throw err;
       log('event runs not read', err.status || err);
       return null;
     }
   }
-  // logs is null until the run's log count has been read
+  // logs stays null until the log count is read
   function slimTaskRun(t) {
     return {id: t.id, task_id: t.task_id, ok: t.ok, error: clip(t.error), run_at: t.run_at, started_at: t.started_at || null, stopped_at: t.stopped_at || null, completed_at: t.completed_at || null, attempts: t.attempts || null, logs: null, actions: []};
   }
@@ -1993,7 +1935,7 @@ const BUTTONS_CSS = `
     return {id: a.id, type: a.action_type, ok: a.ok, error: clip(a.error), run_at: a.run_at, completed_at: a.completed_at || null, topic: options.topic || null, host: options.url ? hostOf(options.url) : null, op: a.action_type === 'shopify' ? shopifyOperation(a.action_options) : null, scheduled: a.action_type === 'event' ? scheduledTime(options.run_at) : null};
   }
 
-  // a task run's result is JSON objects run together; the logs are counted and their text isn't kept
+  // count the logs in a run result, a string of JSON objects run together; the text isn't kept
   function countLogs(result) {
     const s = typeof result === 'string' ? result : '';
     let count = 0, depth = 0, start = 0, quoted = false;
@@ -2012,21 +1954,38 @@ const BUTTONS_CSS = `
     }
     return count;
   }
-  // Mechanic counts a run's actions when it marks the run completed, so a completed run with none has none to read
+  // Mechanic counts actions when it completes a run, so a completed run with 0 has none to read
   const noActionsToRead = record => !!record.completed_at && record.action_runs_count === 0;
-  // a finished run's log count, from its result
+  // count a finished run's logs
   async function readLogCount(runId) {
-    // in full: only_small answers a large result with 412, which Chrome prints in the console, and the full one is read anyway
+    // read in full: only_small answers large results with a 412 that Chrome logs as an error
     const response = await api('/tasks/runs/' + encodeURIComponent(runId) + '/result');
     return countLogs(response.result);
   }
 
   // ---------- reading a chain ----------
 
-  // a load that was cancelled ends with this
+  // read each bulk action's result to see whether Shopify accepted it
+  const BULK_START = /^bulkOperationRun(?:Mutation|Query)$/;
+  async function readBulkStarts(run, before) {
+    for (const a of run.actions) {
+      if (a.type !== 'shopify' || !BULK_START.test(a.op) || !a.completed_at) continue;
+      const old = before && before.actions.find(o => o.id === a.id);
+      if (old && old.bulk_started != null) { a.bulk_started = old.bulk_started; continue; }
+      try {
+        const {result} = await api('/actions/runs/' + encodeURIComponent(a.id) + '/result');
+        a.bulk_started = !!(result && result.data && result.data[a.op] && result.data[a.op].bulkOperation);
+      } catch (err) {
+        if (err.stopped) throw err;
+        log('bulk operation result not read', err.status || err);
+      }
+    }
+  }
+
+  // error that ends a cancelled load
   const stoppedError = () => Object.assign(new Error('stopped'), {stopped: true});
 
-  // up from an event to the first one Mechanic or a saved copy still has, counting the events read
+  // walk up to the first event Mechanic or the saved copy still has
   async function findRoot(startId, live, progress, stopped) {
     let saved = cachedChainFor(startId);
     const old = id => (saved && saved.events[id]) || null;
@@ -2047,14 +2006,12 @@ const BUTTONS_CSS = `
     return {rootId, rootMissing, saved, climbed: read};
   }
 
-  // down every branch from the starting events, a few events at a time, leaving out the children known says
-  // are read already. A saved copy stands in for whatever has been deleted. counted: the events read on the way up;
-  // onEvents hears of the events read so far
+  // read every branch down from the start events, a few at a time; saved copies stand in for deleted events
   async function readTree(startIds, live, saved, progress, withLogs, {known = () => false, limit = MAX_EVENTS, label = 'Loading events', stopped = () => false, counted = 0, onEvents = null} = {}) {
     const events = {}, queue = [...startIds], seen = new Set(queue);
     let active = 0, truncated = false, failure = null, logsMissed = 0, finish;
 
-    // a run whose logs can't be read doesn't stop the chain
+    // a run whose logs can't be read doesn't stop the load
     const readLogs = async run => {
       if (!withLogs || !run.completed_at || run.logs != null) return;
       try {
@@ -2064,19 +2021,19 @@ const BUTTONS_CSS = `
         logsMissed++;
       }
     };
-    // children can start as soon as their parent names them
+    // queue children as soon as their parent lists them
     const follow = children => {
       for (const c of children) if (!seen.has(c) && !known(c)) { seen.add(c); queue.push(c); }
       pump();
     };
     const keep = (id, event) => {
       events[id] = event;
-      // the event kept is still counted as active
+      // the event being kept still counts as active
       const waiting = queue.length + active - 1, loaded = Math.max(counted, Object.keys(events).length);
       progress(label, loaded + ' loaded' + (waiting > 0 ? ', ' + waiting + ' waiting' : ''), loaded);
       if (onEvents) onEvents(events);
     };
-    // a cancelled load stops before each of an event's requests
+    // check for cancellation before each request
     const readEvent = async id => {
       if (stopped()) throw stoppedError();
       const record = await live(id), old = (saved && saved.events[id]) || null;
@@ -2086,25 +2043,26 @@ const BUTTONS_CSS = `
         return;
       }
       const event = slimEvent(record);
-      // a parent may stop naming a child that has been deleted
+      // keep children a parent stopped listing after they were deleted
       if (old) event.children = [...new Set(event.children.concat(old.children))];
       follow(event.children);
       try {
-        // an event Mechanic hasn't marked finished, with no task runs counted yet, may have none to wait for
+        // an unfinished event with no task runs yet may have none to wait for
         if (!event.completed_at && !record.task_runs_count) event.run_stopped_at = await eventRunsStopped(id);
         const list = await api('/tasks/runs?event_id=' + encodeURIComponent(id));
         const records = (list.task_runs || []).slice().sort((a, b) => Date.parse(a.run_at) - Date.parse(b.run_at));
         event.task_runs = records.map(slimTaskRun);
         for (const [i, run] of event.task_runs.entries()) {
           if (stopped()) throw stoppedError();
-          // a run that hasn't changed since it was saved keeps its log count
+          // an unchanged run keeps its saved log count
           const before = old && old.task_runs.find(r => r.id === run.id);
           if (before && before.logs != null && run.completed_at && before.completed_at === run.completed_at) run.logs = before.logs;
           const [actions] = await Promise.all([noActionsToRead(records[i]) ? null : api('/actions/runs?task_run_id=' + encodeURIComponent(run.id)), readLogs(run)]);
           run.actions = actions ? (actions.action_runs || []).map(slimAction) : [];
+          await readBulkStarts(run, before);
         }
       } catch (err) {
-        // deleted while it was being read
+        // deleted while being read
         if (err.status !== 404 || !old) throw err;
         keep(id, old);
         return;
@@ -2117,7 +2075,7 @@ const BUTTONS_CSS = `
         if (Object.keys(events).length + active >= limit) { truncated = true; queue.length = 0; break; }
         active++;
         readEvent(queue.shift())
-          // an event Mechanic no longer has is skipped
+          // skip events Mechanic no longer has
           .catch(err => { if (err.status !== 404) failure = err; })
           .finally(() => { active--; pump(); });
       }
@@ -2128,8 +2086,7 @@ const BUTTONS_CSS = `
     return {events, truncated, logsMissed};
   }
 
-  // an event's record, or null when Mechanic has deleted it; each is asked for once a load
-  // onRecord hears of each record as it arrives
+  // read each event once per load; null if Mechanic deleted it
   function recordReader(onRecord = () => {}) {
     const records = new Map();
     return async id => {
@@ -2146,11 +2103,11 @@ const BUTTONS_CSS = `
       return records.get(id);
     };
   }
-  // what the first event's record says about the chain below it, for telling whether Mechanic has changed it
+  // summary of the first event's record, to detect changes in the chain
   const stampOf = record => (record ? {completed_at: record.completed_at || null, updated_at: record.updated_at || null, descendants: record.descendent_events_in_sight_count, descendants_completed: record.descendent_events_in_sight_completed_count} : null);
   const sameStamp = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-  // onPartial hears of the first event and the events read so far, for drawing the tree as it loads
+  // load a chain; onPartial receives the events read so far, for drawing as it loads
   async function loadChain(startId, progress, withLogs, stopped, onRecord, onPartial) {
     const live = recordReader(onRecord);
     const {rootId, rootMissing, saved, climbed} = await findRoot(startId, live, progress, stopped);
@@ -2161,33 +2118,27 @@ const BUTTONS_CSS = `
     return chain;
   }
 
-  // a few at a time
+  // run work over items a few at a time
   async function inBatches(items, work) {
     const queue = items.slice();
     await Promise.all(Array.from({length: CONCURRENT_EVENTS}, async () => { for (let item; (item = queue.shift()); ) await work(item); }));
   }
 
-  // a list of task runs as it stands: which runs, and which have started and finished
+  // key for comparing task runs and their start and finish times
   const runsKey = runs => runs.map(r => r.id + ' ' + (r.started_at || '') + ' ' + (r.stopped_at || '') + ' ' + (r.completed_at || '')).sort().join();
-  // a run's actions as they stand: which actions, and which have finished
+  // key for comparing actions and their finish times
   const actionsKey = actions => actions.map(a => a.id + ' ' + (a.completed_at || '')).sort().join();
-  // an event whose runs haven't all finished, or that hasn't run yet
+  // an event with unfinished runs or actions, or not yet finished by Mechanic
   const unfinishedEvent = e => !e.completed_at || e.task_runs.some(r => !r.completed_at || r.actions.some(a => !a.completed_at));
 
-  // reads again only what can still change in a saved chain: events retried in this browser, events
-  // with runs unfinished or failed, and events that aren't action results with a run that took no
-  // actions, which can be retried by hand and are checked with one request each. New child events are
-  // read the usual way. Returns the chain and a note for the status line
-  // quick, for watching a running chain: only what's unfinished or retried, without the checks for retries elsewhere
-  // only: the events to read again, in place of working them out
-  // onEvents hears of the events read so far
+  // re-read only what can still change: retried events, unfinished or failed runs, and runs with no actions that could be retried by hand. quick skips the retry checks; only lists the events to read
   async function updateChain(saved, progress, withLogs, stopped, {quick = false, only = null, onEvents = null} = {}) {
     const live = recordReader();
     const stamp = stampOf(await live(saved.root)) || saved.stamp || null;
     const retried = new Set(saved.retried || []);
     const reread = new Set(only || []), check = [];
     for (const e of only ? [] : Object.values(saved.events)) {
-      if (retried.has(e.id) || unfinishedEvent(e) || (!quick && e.task_runs.some(renderer.taskFailed))) reread.add(e.id);
+      if (retried.has(e.id) || unfinishedEvent(e) || renderer.awaitingBulkResult(saved.events, e) || (!quick && e.task_runs.some(renderer.taskFailed))) reread.add(e.id);
       else if (!quick && !renderer.isResult(e) && e.task_runs.some(r => !r.actions.length)) check.push(e);
     }
     let checked = 0;
@@ -2203,8 +2154,7 @@ const BUTTONS_CSS = `
     });
     const savedCount = Object.keys(saved.events).length;
     const {events, truncated, logsMissed} = await readTree([...reread], live, saved, progress, withLogs, {known: id => !!saved.events[id], limit: MAX_EVENTS - savedCount + reread.size, label: 'Updating events', stopped, onEvents});
-    // Mechanic gives a retried run a new run time; the time it first had is kept beside it, so the card doesn't count
-    // the time before the retry as waiting
+    // keep a retried run's first run time, so the wait before the retry isn't counted
     for (const [id, e] of Object.entries(events)) {
       const before = saved.events[id];
       if (!before) continue;
@@ -2215,7 +2165,7 @@ const BUTTONS_CSS = `
       }
     }
 
-    // log counts filled in aren't changes
+    // filled-in log counts aren't changes
     const content = e => JSON.stringify(e, (key, value) => (key === 'logs' ? undefined : value));
     const added = Object.keys(events).filter(id => !saved.events[id]).length;
     const changed = Object.keys(events).filter(id => saved.events[id] && content(saved.events[id]) !== content(events[id])).length;
@@ -2226,12 +2176,11 @@ const BUTTONS_CSS = `
     if (added || changed) note = {words: [changed && plural(changed, 'event') + ' updated', added && plural(added, 'new event')].filter(Boolean).join(', ')};
     else if (saved.stamp && stamp && !sameStamp(saved.stamp, stamp)) {
       note = {missed: true};
-      // which part of Mechanic's stamp moved, for finding false alarms
+      // log which part of the stamp moved, to find false alarms
       log('stamp moved with no changed events' + (quick ? ' while watching' : '') + ':', JSON.stringify({saved: saved.stamp, now: stamp}));
     }
     else note = {words: 'No changes'};
-    // Mechanic's stamp is saved with the chain, so the change it showed is remembered here until a rebuild. While watching,
-    // a stamp that moved before the events show it is kept as it was, so the next look tries again
+    // while watching, keep the old stamp when it moved before the events show it, so the next look tries again
     if (quick && note.missed) chain.stamp = saved.stamp;
     else if (note.missed || saved.rebuild_needed) chain.rebuild_needed = true;
     return {chain, note};
@@ -2242,7 +2191,7 @@ const BUTTONS_CSS = `
     const cache = await taskNames(chain.shop, ids);
     for (const id of ids) chain.names[id] = (cache && cache.names[id]) || chain.names[id] || 'Unknown task';
   }
-  // the shop's task names, kept for a day and read again when one is missing; one reading at a time
+  // cache the shop's task names for a day; reread when one is missing
   let namesReading = null;
   async function taskNames(shop, ids = []) {
     const key = 'tasks:' + shop;
@@ -2266,9 +2215,9 @@ const BUTTONS_CSS = `
   }
 
   // ---------- saved chains ----------
-  // 'chain:<first event>' holds a chain, 'index' maps each event to its chain, 'ends' each chain to its last activity
+  // 'chain:<first event>' holds a chain, 'index' maps events to chains, 'ends' maps chains to their last activity
 
-  // the latest time a chain records, scheduled ones included
+  // latest time in a chain, scheduled times included
   function lastActivity(chain) {
     let last = 0;
     const note = time => { const t = Date.parse(time); if (t > last) last = t; };
@@ -2281,7 +2230,7 @@ const BUTTONS_CSS = `
     }
     return last;
   }
-  // a saved chain is dropped once Mechanic can no longer have any of its events, with days to spare
+  // drop saved chains once Mechanic can no longer have any of their events
   function saveChain(chain) {
     GM_setValue('chain:' + chain.root, chain);
     const index = GM_getValue('index', {}), ends = GM_getValue('ends', {});
@@ -2304,41 +2253,35 @@ const BUTTONS_CSS = `
   // ---------- panel ----------
 
   const PANEL_CSS = `
-/* Mechanic's page makes room for the panel, following it only while it opens and closes, so a dragged edge doesn't lag */
+/* shift Mechanic's page for the panel; animate only while it opens and closes, so dragging doesn't lag */
 :root[data-mtk-docked] body { margin-right: var(--mtk-panel-width) !important; }
 :root[data-mtk-sliding] body { transition: margin-right ${SLIDE_MS}ms ${EASE_OUT} !important; }
 @media (prefers-reduced-motion: reduce) { :root[data-mtk-sliding] body { transition: none !important; } }
 .mtk-panel[hidden], .mtk-launch-button[hidden], .mtk-menu-list[hidden] { display: none !important; }
-/* the launch button: a plain 32 px button with Polaris's compass in the text color, at the top right of Mechanic's page
-   and below any banner. Pointed at, it slides open to the left to show its words. Open or closed, a shadow in the page's
-   own gray fades out the page's text before its left edge. It sits over Mechanic's page and banners (Polaris z-index 510
-   at most) and under Mechanic's Ask Mechanic button and panel (514 and 520), so the panel can cover it */
+/* launch button: top right of Mechanic's page, below any banner; expands left on hover; sits above Mechanic's page (z-index up to 510) and below Ask Mechanic (514 and 520) */
 .mtk-launch-button { position: fixed; top: var(--mtk-launch-top, 12px); right: 16px; z-index: 513; display: inline-flex; align-items: center; justify-content: flex-end; height: 32px; max-width: 32px; padding: 2px; box-sizing: border-box; overflow: hidden; border: 0; border-radius: 8px; background: var(--mtk-launch-face, var(--mtk-color-bg-surface)); color: var(--mtk-color-text); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12), 0 1px 1.5px rgba(26, 26, 26, 0.32), -9px 0 9px 5px var(--mtk-color-bg); font-family: var(--mtk-font-family-sans); font-size: var(--mtk-font-size-350); font-weight: var(--mtk-font-weight-medium); line-height: 1; white-space: nowrap; cursor: pointer; transition: max-width 200ms ease-out; }
 .mtk-launch-button:is(:hover, :focus-visible) { max-width: var(--mtk-launch-open, 200px); }
 .mtk-launch-words { padding: 0 2px 0 12px; opacity: 0; transition: opacity 120ms ease-out; }
 .mtk-launch-button:is(:hover, :focus-visible) .mtk-launch-words { opacity: 1; transition-delay: 60ms; }
-/* opening, the compass turns half a circle, and back on closing */
+/* compass turns half a circle on open, and back on close */
 .mtk-launch-icon { position: relative; flex: none; width: 28px; height: 28px; display: grid; place-items: center; transition: transform 250ms cubic-bezier(0.25, 1, 0.5, 1); }
 .mtk-launch-icon > svg { position: relative; width: 31px; height: 31px; margin: -10px; }
 .mtk-launch-button:is(:hover, :focus-visible) .mtk-launch-icon { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .mtk-launch-button, .mtk-launch-words, .mtk-launch-icon { transition: none; } }
-/* room at the end of Mechanic's page header, so its words wrap before they reach the button */
+/* room at the end of Mechanic's page header so its text wraps before the button */
 :root[data-mtk-launch-room] [class*="ui_PageContext__"] { padding-inline-end: 60px !important; }
-/* the panel: the text settings its header, menu and tooltips inherit */
+/* panel text settings for its header, menu and tooltips */
 .mtk-panel { position: fixed; top: 0; right: 0; bottom: 0; width: var(--mtk-panel-width); z-index: 1000; display: flex; flex-direction: column; background: var(--mtk-color-bg-surface); font-family: var(--mtk-font-family-sans); color: var(--mtk-color-text); }
 .mtk-panel[data-mtk-expanded] { width: 100%; }
-/* the edge's shadow, just inside the panel's edge, over the whole panel, header included, below the edge's handle. Expanded,
-   the panel has no edge, so no shadow */
+/* edge shadow over the whole panel; none when expanded */
 .mtk-panel::after { content: ""; position: absolute; inset: 0; z-index: 5; box-shadow: var(--mtk-shadow-edge); pointer-events: none; }
 .mtk-panel[data-mtk-expanded]::after { display: none; }
-/* the edge's handle: 8 px straddling the edge, drawing the groove at its middle, a light line on the page's last pixel and a
-   darker one on the panel's first; hovered or dragged, a blue tint over it */
+/* resize handle: 8px over the edge, with a groove in the middle; tinted blue on hover or drag */
 .mtk-resize-handle { position: absolute; top: 0; bottom: 0; left: -4px; width: 8px; cursor: col-resize; z-index: 6;
   background-image: linear-gradient(to right, transparent 3px, var(--mtk-color-groove-highlight) 3px 4px, var(--mtk-color-groove-line) 4px 5px, transparent 5px); }
 .mtk-resize-handle:is(:hover, [data-mtk-dragging])::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--mtk-color-border-focus) 35%, transparent); }
 .mtk-panel[data-mtk-expanded] .mtk-resize-handle { display: none; }
-/* one header row: expand, title, status and buttons. It stays above the canvas for its tooltips and menu,
-   and when the status doesn't fit on the row, it goes underneath */
+/* header row: expand, title, status and buttons; status wraps underneath when it doesn't fit */
 .mtk-panel-header { --mtk-header-gap: 10px; --mtk-title-indent: -8px; position: relative; z-index: 5; container-type: inline-size; padding: 6px 8px; border-bottom: 1px solid var(--mtk-color-border); }
 .mtk-header-row { display: grid; grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto; align-items: center; column-gap: var(--mtk-header-gap); }
 @container (max-width: 510px) {
@@ -2348,60 +2291,59 @@ const BUTTONS_CSS = `
 .mtk-header-row[data-mtk-stacked] > .mtk-header-buttons { grid-row: 1; }
 .mtk-panel-title { min-width: 0; margin-left: var(--mtk-title-indent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--mtk-font-size-350); font-weight: var(--mtk-font-weight-semibold); }
 .mtk-header-buttons { grid-column: 4; display: flex; align-items: center; gap: 2px; }
-/* Settings: one width, so a long note wraps */
+/* fixed Settings width so long notes wrap */
 .mtk-header-buttons .mtk-menu-list { box-sizing: border-box; width: 230px; }
-/* Polaris's expand and collapse arrows, turned to the other diagonal */
+/* rotate Polaris's expand arrows to the other diagonal */
 .mtk-expand-button svg { transform: rotate(90deg); }
-/* Refresh, when there's newer data: a dot in its corner. Teal when an update will read it, red when only a rebuild can */
+/* dot on Refresh when there's newer data: teal for an update, red if only a rebuild can load it */
 .mtk-icon-button[data-mtk-attention]::before { content: ""; position: absolute; top: 3.5px; right: 3.5px; width: 6px; height: 6px; border-radius: 50%; background: var(--mtk-color-attention); }
 .mtk-icon-button[data-mtk-attention="rebuild"]::before { background: var(--mtk-color-critical); }
-/* the status line: plain words, and bubbles that stay in one piece when the panel is narrow */
+/* status line: words and bubbles that don't break when the panel is narrow */
 .mtk-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: var(--mtk-font-size-300); line-height: 1.9; color: var(--mtk-color-text-secondary); }
 .mtk-status-message[data-mtk-tone] { display: inline-block; padding: 0 6px; border-radius: 6px; line-height: 1.6; }
 .mtk-status-message[data-mtk-tone="caution"] { color: var(--mtk-color-text-caution); background: var(--mtk-color-bg-surface-caution); }
 .mtk-status-message[data-mtk-tone="critical"] { color: var(--mtk-color-text-critical); background: var(--mtk-color-bg-surface-critical); }
-/* a message that goes somewhere when clicked */
+/* clickable status message */
 button.mtk-status-message { margin: 0; border: 0; font: inherit; cursor: pointer; }
 button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
-/* the loading card: at the top right of the canvas, 48 px high in every state. Pushed right by its margin, so its words
-   can use the canvas's whole width */
+/* status card: top right of the canvas, 48px high in every state */
 .mtk-progress { position: absolute; left: 12px; right: 12px; top: 12px; width: fit-content; margin: 0 0 0 auto; z-index: 4; display: flex; align-items: center; gap: 10px; min-height: 48px; box-sizing: border-box; padding: 0 8px 0 12px; border-radius: var(--mtk-border-radius-300); background: var(--mtk-color-bg-surface); box-shadow: var(--mtk-shadow-popover), 0 0 0 1px var(--mtk-color-border); font-size: var(--mtk-font-size-300); line-height: 1.35; transition: width 200ms ease-out, opacity 200ms ease-out; }
 .mtk-progress[hidden] { display: none; }
-/* a result on its way out */
+/* fading result */
 .mtk-progress[data-mtk-fading] { opacity: 0; }
-/* without a button, as wide inside on the right as on the left */
+/* equal padding on both sides without a button */
 .mtk-progress[data-mtk-buttonless] { padding-right: 12px; }
-/* words only, with no spinner and no button: as much room at the sides as shows above the words */
+/* text only, without spinner or button */
 .mtk-progress[data-mtk-tone="stopped"][data-mtk-buttonless] { padding: 0 20px; }
-/* the default zoom's card, in the status card's place; a status card showing at the same time sits under it */
+/* default zoom card, in the status card's place; a status card shows under it */
 .mtk-zoom-card { position: absolute; top: 12px; right: 12px; z-index: 5; display: flex; align-items: center; gap: 8px; height: 48px; box-sizing: border-box; padding: 0 10px; border-radius: var(--mtk-border-radius-300); background: var(--mtk-color-bg-surface); box-shadow: var(--mtk-shadow-popover), 0 0 0 1px var(--mtk-color-border); font-size: var(--mtk-font-size-300); line-height: 1.35; }
 .mtk-zoom-card[hidden] { display: none; }
 .mtk-canvas-area:has(> .mtk-zoom-card:not([hidden])) > .mtk-progress { top: 68px; }
-/* minus and plus look like the card's other button: white with a hairline */
+/* minus and plus styled like the card's other button */
 .mtk-zoom-card .mtk-icon-button { background: var(--mtk-button-hover-background, var(--mtk-color-bg-surface)); box-shadow: inset 0 0 0 1px var(--mtk-color-border); }
 .mtk-zoom-card .mtk-icon-button:hover { --mtk-button-hover-background: var(--mtk-color-bg-surface-hover); }
-/* the current zoom between minus and plus, wide enough for 100% so the buttons don't shift */
+/* zoom value, wide enough for 100% so the buttons don't shift */
 .mtk-zoom-value { min-width: 4.5ch; font-weight: var(--mtk-font-weight-semibold); font-variant-numeric: tabular-nums; text-align: center; }
-/* a plain button in a menu, as wide as the menu */
+/* full-width button in a menu */
 .mtk-menu-button { width: 100%; }
-/* a finished card with nothing else on it has a check in the spinner's place */
+/* check in the spinner's place on a finished card with only text */
 .mtk-progress-done { display: none; flex: none; width: 16px; height: 16px; }
-/* the icon's 14 px circle drawn 16 px across, the spinner's size */
+/* draw the 14px icon circle at the spinner's 16px */
 .mtk-progress-done > svg { width: 22.86px; height: 22.86px; margin: -3.43px; fill: currentColor; }
 .mtk-progress[data-mtk-tone="done"][data-mtk-buttonless] .mtk-progress-done { display: block; }
-/* and sits closer to its words, with a little more room after them */
+/* closer to the text, with more room after */
 .mtk-progress[data-mtk-tone="done"][data-mtk-buttonless] { gap: 8px; padding-right: 16px; }
-/* while the width glides, the words stay on one line and what doesn't fit yet is cut off */
+/* keep text on one line while the width animates */
 .mtk-progress[data-mtk-resizing] { overflow: hidden; white-space: nowrap; }
 .mtk-progress-text { min-width: 0; }
 .mtk-progress-stage { font-weight: var(--mtk-font-weight-semibold); }
 .mtk-progress-detail { color: var(--mtk-color-text-secondary); font-variant-numeric: tabular-nums; }
-/* the room kept for a load's widest count: as wide as its words, and no height */
+/* invisible line reserving room for the widest count */
 .mtk-progress-reserve { display: block; height: 0; overflow: hidden; visibility: hidden; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mtk-progress-detail:empty { display: none; }
-/* the loading card's and the zoom card's button, a little narrower than a dialog's */
+/* status and zoom card buttons, narrower than a dialog's */
 :is(.mtk-progress, .mtk-zoom-card) > .mtk-button { flex: none; padding: 0 10px; }
-/* the card's X: a small white bubble on its top right corner */
+/* round X on the card's top right corner */
 .mtk-progress-close { position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--mtk-close-hover-fill, var(--mtk-color-bg-surface)); color: var(--mtk-color-text); box-shadow: var(--mtk-shadow-close), 0 0 0 1px var(--mtk-color-border); cursor: pointer; }
 .mtk-progress-close:hover { --mtk-close-hover-fill: var(--mtk-color-bg-surface-hover); }
 .mtk-progress-close[hidden] { display: none; }
@@ -2409,39 +2351,41 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
 @keyframes mtk-spin { to { transform: rotate(360deg); } }
 .mtk-spinner { flex: none; width: 16px; height: 16px; box-sizing: border-box; border: 2px solid var(--mtk-color-border); border-top-color: var(--mtk-color-text); border-radius: 50%; animation: mtk-spin 0.8s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .mtk-spinner { animation-duration: 3s; } }
-/* a failed load: a red mark in place of the spinner */
+/* failed load: red dot instead of the spinner */
 .mtk-progress[data-mtk-tone="critical"] .mtk-spinner { animation: none; border-color: var(--mtk-color-critical); background: var(--mtk-color-critical); }
 .mtk-progress[data-mtk-tone="critical"] .mtk-progress-stage { color: var(--mtk-color-text-critical); }
-/* stopped, or showing what an update found: no spinner */
+/* no spinner when stopped or done */
 .mtk-progress:is([data-mtk-tone="stopped"], [data-mtk-tone="done"]) .mtk-spinner { display: none; }
-/* the export dialog: a segmented control for the format, then sections of checkboxes, each heading in capitals */
+/* waits can last minutes, so spin slowly */
+.mtk-progress[data-mtk-tone="waiting"] .mtk-spinner { animation-duration: 3.2s; }
+/* export dialog: format switch, then checkbox sections */
 .mtk-segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; border-radius: var(--mtk-border-radius-200); background: var(--mtk-color-segment-track); }
 .mtk-segment { margin: 0; padding: 5px 0; border: 0; border-radius: var(--mtk-border-radius-150); background: var(--mtk-segment-chosen-background, transparent); box-shadow: var(--mtk-segment-chosen-shadow, none); color: var(--mtk-segment-chosen-color, var(--mtk-color-text-secondary)); font: inherit; font-weight: var(--mtk-font-weight-medium); text-align: center; cursor: pointer; }
 .mtk-segment[aria-checked="true"] { --mtk-segment-chosen-background: var(--mtk-color-bg-surface); --mtk-segment-chosen-shadow: var(--mtk-shadow-segment); --mtk-segment-chosen-color: var(--mtk-color-text); }
 .mtk-dialog-section { display: grid; gap: var(--mtk-space-100); margin-top: var(--mtk-space-300); }
 .mtk-dialog-heading { margin: 0 0 2px; color: var(--mtk-color-text-secondary); }
-/* a note sits under the words of its checkbox, close under it, with room before what follows */
+/* notes indented under their checkbox */
 .mtk-dialog-section .mtk-dialog-note { padding-left: 22px; }
 .mtk-checkbox + .mtk-dialog-note { margin-top: -3px; }
 .mtk-checkbox + .mtk-dialog-note:not(:last-child), .mtk-dialog-note + .mtk-dialog-note:not(:last-child) { margin-bottom: 10px; }
-/* the log message keeps two lines' room in every state, so the dialog never changes size */
+/* fixed two-line message height so the dialog never resizes */
 .mtk-dialog-message { height: 2.7em; }
-/* a button that reads as a link, in the log message */
+/* button styled as a link */
 .mtk-dialog-link { margin: 0; padding: 0; border: 0; background: none; color: var(--mtk-color-text); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-/* what is always redacted, in a plain gray box */
+/* list of what's always redacted, in a gray box */
 .mtk-dialog-aside { margin-top: 2px; padding: 10px var(--mtk-space-300); border-radius: var(--mtk-border-radius-300); background: var(--mtk-color-bg-surface-secondary); }
 .mtk-dialog-section .mtk-dialog-aside .mtk-dialog-note { padding-left: 0; }
-/* the danger frame: Polaris's critical banner with a heading, flat, with a hairline ring */
+/* danger frame: Polaris critical banner, flat with a hairline ring */
 .mtk-danger { margin-top: var(--mtk-space-300); overflow: hidden; border-radius: var(--mtk-border-radius-300); box-shadow: 0 0 0 1px var(--mtk-color-border); }
 .mtk-danger-bar { display: flex; align-items: center; gap: 6px; padding: var(--mtk-space-200) var(--mtk-space-300); background: var(--mtk-color-bg-fill-critical); color: var(--mtk-color-text-critical-on-bg-fill); }
 .mtk-danger-bar > svg { width: 16px; height: 16px; }
 .mtk-danger-body { display: grid; gap: var(--mtk-space-100); padding: 14px var(--mtk-space-400) var(--mtk-space-400); }
-/* the danger frame's warning stays in the text color */
+/* warning text in the normal text color */
 .mtk-danger-body .mtk-dialog-note { color: var(--mtk-color-text); }
 `;
   const ALL_CSS = TOKENS_CSS + BUTTONS_CSS + PANEL_CSS + TREE_CSS + CANVAS_CSS;
 
-  // the export dialog's remembered choices: the format, log counts, Mechanic links, leaving out error text and the full export
+  // export dialog's saved choices
   function exportChoicesSaved(saved) {
     const choices = {format: 'html', logs: true, links: true, excludeErrors: false, everything: false};
     for (const name of Object.keys(choices)) if (saved && typeof saved[name] === typeof choices[name]) choices[name] = saved[name];
@@ -2449,32 +2393,32 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
   }
 
   const state = {
-    // remembered choices
+    // saved settings
     open: GM_getValue('open', false),
     width: GM_getValue('width', null),
     hideEmpty: GM_getValue('hideEmpty', false),
     layout: GM_getValue('layout', 'centered'),
-    // log counts cost a request for each task run, so they're off unless chosen
+    // log counts cost a request per task run, so they're off by default
     logs: GM_getValue('logs', false),
-    // what plain scrolling does: 'move' or 'zoom'. Automatic, which guessed the device, now zooms
+    // what plain scrolling does: 'move' or 'zoom'; the old Automatic setting now zooms
     scrolling: controls.scrollMode(GM_getValue('scrolling', 'zoom')),
-    // the zoom the tree opens at and a double-click zooms to, in percent
+    // zoom in percent that the tree opens at
     readingZoom: GM_getValue('readingZoom', 80),
-    // the export dialog's last choices; those of its first version, before it was released, are dropped
+    // drop saved choices from the export dialog's unreleased first version
     exportChoices: exportChoicesSaved(GM_getValue('exportChoices', {})),
-    // each task has its own color; 'single' draws them all gray, which nothing offers
+    // 'per-task' colors each task; 'single' draws all gray, which nothing offers
     areaColor: 'per-task',
     expanded: false,
-    // the page being viewed: its event, and the task run open on it
+    // the event on the page, and its open task run
     currentId: null,
     currentRun: null,
-    // the chain on screen, what the renderer returned for it, and the card it has outlined
+    // chain on screen, the renderer's result, and the outlined card
     chain: null,
     rendered: null,
     outlined: {id: null, run: null},
-    // set when the view needs no move to reach the card just clicked in the tree
+    // set when a click in the tree needs no view move
     clickedInTree: false,
-    // set while the tree on screen is a first load's drawing of the events read so far
+    // set while a first load's partial tree is on screen
     partial: false,
   };
   let ui = null;
@@ -2497,7 +2441,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     expand.classList.add('mtk-expand-button');
     const status = htmlElement('div', 'mtk-status');
     status.setAttribute('aria-live', 'polite');
-    // Settings: what scrolling does, whether log activity is read and shown, and the default zoom
+    // Settings: scrolling, log activity and default zoom
     const navigation = controls.navigationSection(state, (name, value) => { state[name] = value; GM_setValue(name, value); });
     const logsSetting = controls.checkbox('Show log activity', () => {
       setLogs(!state.logs);
@@ -2518,25 +2462,25 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
 
     const canvas = htmlElement('div', 'mtk-canvas'), tree = htmlElement('div', 'mtk-tree');
     canvas.append(tree);
-    // on the canvas, as the first click of a double-click can redraw the cards
+    // listen on the canvas, as a double-click's first click can redraw the cards
     canvas.addEventListener('dblclick', zoomCard);
     canvas.addEventListener('click', trackCard);
     canvas.addEventListener('click', secondClick, true);
     const view = controls.viewButtons({canvas, tree, values: state, onChange: setOption, selected: () => state.rendered && state.rendered.current, reach: renderer.reach, onScale: zoom.show});
 
-    // refreshing acts on the chain, so it sits in the header by the status line, apart from export, settings and close
+    // Refresh sits by the status line, apart from export, settings and close
     const update = controls.iconButton('replay', 'Refresh', refreshClick);
     for (const away of ['pointerleave', 'blur']) update.addEventListener(away, cancelRebuild);
     headerButtons.prepend(update);
     const corner = htmlElement('div', 'mtk-corner-buttons');
     corner.append(view.group);
-    // the loading card: what's being read, and a button to stop it or try again
+    // status card: what's being read, with a button to stop or retry
     const progress = htmlElement('div', 'mtk-progress');
     progress.hidden = true;
     progress.setAttribute('role', 'status');
     const progressText = htmlElement('div', 'mtk-progress-text');
     const stage = htmlElement('div', 'mtk-progress-stage'), detail = htmlElement('div', 'mtk-progress-detail');
-    // an unseen line holding the widest count, so the card keeps its width while the counts change
+    // invisible line holding the widest count, so the card keeps its width
     const reserve = htmlElement('span', 'mtk-progress-reserve');
     reserve.setAttribute('aria-hidden', 'true');
     progressText.append(stage, detail, reserve);
@@ -2556,7 +2500,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     document.head.append(htmlElement('style', null, ALL_CSS));
     document.body.append(launch, panel);
     window.addEventListener('resize', applyWidth);
-    // the status line moves under the title only when it doesn't fit beside it
+    // move the status under the title only when it doesn't fit beside it
     let headerWidth = 0;
     new ResizeObserver(entries => {
       const width = entries[0].contentRect.width;
@@ -2566,13 +2510,12 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
       progress: {box: progress, stage, detail, reserve, button: progressButton, close: progressClose}};
   }
 
-  // the default zoom, set on a card at the canvas's top right: minus and plus step the zoom 1% at a time, the zoom shows between them, and the
-  // button saves it as the size the tree opens at. It stays until its X closes it
+  // default zoom card: minus and plus step 1%, and the button saves it; stays until closed
   function defaultZoomCard() {
     const box = htmlElement('div', 'mtk-zoom-card');
     box.hidden = true;
     const step = way => { if (ui) ui.view.step(way); };
-    // a press steps once, and held, steps again every 60 ms after 300 ms; a click from the keyboard steps once
+    // a press steps once; holding repeats every 60ms after 300ms; keyboard clicks step once
     const out = controls.iconButton('minus', 'Zoom Out', e => { if (!e.detail) step(-1); }), into = controls.iconButton('plus', 'Zoom In', e => { if (!e.detail) step(1); });
     for (const [button, way] of [[out, -1], [into, 1]]) {
       let repeat = 0;
@@ -2585,7 +2528,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
       });
       for (const end of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) button.addEventListener(end, stop);
     }
-    // no tooltips: the signs say what they do
+    // no tooltips; the signs are clear
     for (const b of [out, into]) delete b.dataset.mtkTooltip;
     const save = textButton('mtk-button', 'Set as Default', () => {
       state.readingZoom = Math.round(ui.view.scale * 100);
@@ -2595,7 +2538,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     const close = closeBubble('Close', () => { box.hidden = true; });
     const value = htmlElement('span', 'mtk-zoom-value');
     box.append(out, value, into, save, close);
-    // the current zoom, and the button grayed out when it already is the default
+    // show the zoom; disable the button when it's already the default
     function show() {
       if (!ui || !ui.view) return;
       const now = Math.round(ui.view.scale * 100);
@@ -2609,7 +2552,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     return {box, show, open};
   }
 
-  // the round X on a card's corner
+  // round X on a card's corner
   function closeBubble(label, onClick) {
     const close = htmlElement('button', 'mtk-progress-close');
     close.type = 'button';
@@ -2620,21 +2563,21 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     return close;
   }
 
-  // a choice made with the view buttons, remembered
+  // save a view choice
   function setOption(name, value) {
     state[name] = value;
     GM_setValue(name, value);
     draw('view');
   }
 
-  // turning log counts on reads only the counts the chain is missing
+  // read only the log counts the chain is missing
   function setLogs(on) {
     state.logs = on;
     GM_setValue('logs', on);
     draw('view');
     if (on && state.chain) readMissingLogs(state.chain);
   }
-  // the chain as drawn: with log counts off, it has none, whatever the saved chain holds
+  // chain as drawn: no log counts when they're off
   function shownChain() {
     const chain = state.chain;
     if (!chain || state.logs) return chain;
@@ -2647,8 +2590,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
   }
   const unreadLogs = chain => Object.values(chain.events).flatMap(e => e.task_runs).filter(r => r.completed_at && r.logs == null);
 
-  // a chain's missing log counts, a few at a time, for Show log activity or an export. Each run is read once a page
-  // load; the chain is saved again unless a newer load of it has been saved since
+  // read a chain's missing log counts a few at a time; each run once per page load
   const logsTried = new Map();
   let logsReading = null;
   async function readMissingLogs(chain) {
@@ -2661,7 +2603,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     const runs = unreadLogs(chain).filter(r => !logsTried.has(r.id));
     if (!runs.length && !filled) return;
     const reading = logsReading = {done: 0, total: runs.length, stopped: false};
-    // in the card, unless a load or an update's result has it; Cancel keeps the counts already read
+    // show progress unless a load or result owns the card; Cancel keeps counts already read
     const onCard = () => card.owner === 'logs' && setCard('Loading log activity', reading.done + ' of ' + reading.total, {action: card.action});
     if (runs.length) {
       ui.exportDialog.refresh();
@@ -2710,7 +2652,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     handle.addEventListener('lostpointercapture', stop, {once: true});
   }
 
-  // slides the whole panel in from the right edge, or out past it
+  // slide the panel in from the right, or out
   function slideAside(out, done) {
     ui.panel.getAnimations().forEach(a => a.cancel());
     const duration = prefersReducedMotion() ? 0 : SLIDE_MS;
@@ -2723,18 +2665,18 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
   function setOpen(open) {
     state.open = open;
     GM_setValue('open', open);
-    // Mechanic's page changes width along with the slide, so its edge stays at the panel's
+    // resize Mechanic's page with the slide so its edge meets the panel
     const page = document.documentElement;
     const pageFollows = docked => {
       page.toggleAttribute('data-mtk-sliding', true);
-      // the old width has to be in place before the new one can be moved to
+      // apply the old width before animating to the new one
       void document.body.offsetWidth;
       page.toggleAttribute('data-mtk-docked', docked);
     };
     clearTimeout(slidingTimer);
     slidingTimer = setTimeout(() => page.removeAttribute('data-mtk-sliding'), SLIDE_MS + 50);
     if (open) {
-      // following starts on each time the panel opens
+      // turn following on whenever the panel opens
       ui.views.setFollowing(true);
       syncVisibility();
       page.removeAttribute('data-mtk-docked');
@@ -2753,11 +2695,11 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     controls.setIcon(ui.expand, expanded ? 'collapse' : 'expand', expanded ? 'Collapse' : 'Expand');
   }
 
-  // the launch button: its words, then the compass
+  // launch button: label, then compass
   function launchButton() {
     const button = htmlElement('button', 'mtk-launch-button');
     button.setAttribute('aria-label', 'Event Navigator');
-    // Polaris's compass, its circle and needle drawn as lines 1 unit wide
+    // Polaris's compass, drawn with 1-unit lines
     const compass = svgElement('svg', {viewBox: '0 0 20 20', fill: 'none', stroke: 'currentColor', 'stroke-width': 1, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'aria-hidden': 'true'});
     compass.append(svgElement('circle', {cx: 10, cy: 10, r: 6.5}), svgElement('path', {d: 'M12.85 7.15 L11.6 11.6 L7.15 12.85 L8.4 8.4 Z'}), svgElement('path', {d: 'M12.85 7.15 L11.6 11.6 L8.4 8.4 Z', fill: 'currentColor'}));
     const icon = htmlElement('span', 'mtk-launch-icon');
@@ -2765,7 +2707,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     button.append(htmlElement('span', 'mtk-launch-words', 'Event Navigator'), icon);
     return button;
   }
-  // the open width, measured, so the slide lasts its whole time
+  // measure the open width so the slide runs its full time
   function sizeLaunch() {
     const button = ui.launch;
     if (button.hidden) return;
@@ -2777,18 +2719,15 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     button.style.transition = '';
     button.style.setProperty('--mtk-launch-open', width + 'px');
   }
-  // 12 px below the top of the area Mechanic's page scrolls in, which starts below its banners, and room made at the end
-  // of its page header when the header reaches under the button. Without them, at the top right. Mechanic names these with
-  // CSS modules, a component's name and a hash that can change, so they're found by the name: AppBanners_App__ is the
-  // scrolling area and ui_PageContext__ the header row (seen on the live page 2026-12-03)
+  // place the button 12px below Mechanic's banners and make room in its page header; Mechanic's CSS module class names have changing hashes, so match AppBanners_App__ and ui_PageContext__ by prefix (seen 2026-12-03)
   const byModule = name => document.querySelector(`[class*="${name}__"]`);
   let launchPlaced = '';
   function placeLaunch() {
     const button = ui.launch, root = document.documentElement;
-    // hidden, the room goes and the last placement is forgotten, so both come back when the button shows again
+    // when hidden, drop the room and forget the placement
     if (button.hidden) { root.removeAttribute('data-mtk-launch-room'); launchPlaced = ''; return; }
     const area = byModule('AppBanners_App');
-    // the area starts a few pixels down even with no banner (5 px on the live page), which isn't a banner to clear
+    // ignore the few pixels the area starts down with no banner (5px on the live page)
     const below = area ? area.getBoundingClientRect().top : 0, top = below > 20 ? below : 0;
     const header = byModule('ui_PageContext');
     const left = document.documentElement.clientWidth - 16 - 32;
@@ -2799,7 +2738,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     button.style.setProperty('--mtk-launch-top', (top + 12) + 'px');
     root.toggleAttribute('data-mtk-launch-room', room);
   }
-  // Mechanic's page changes under the button as it loads and as banners come and go; once a frame at most
+  // reposition as Mechanic's page loads and banners change, at most once a frame
   let launchFrame = 0;
   function watchLaunchPlace() {
     const again = () => { if (!launchFrame) launchFrame = requestAnimationFrame(() => { launchFrame = 0; placeLaunch(); }); };
@@ -2816,7 +2755,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     if (wasHidden && !ui.launch.hidden) sizeLaunch();
     placeLaunch();
     ui.panel.hidden = !onEvent || !state.open;
-    // the panel opens again on the selected card
+    // reopen the panel on the selected card
     if (ui.panel.hidden) state.rendered = null;
     document.documentElement.toggleAttribute('data-mtk-docked', onEvent && state.open);
     applyWidth();
@@ -2824,7 +2763,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
 
   // ---------- status ----------
 
-  // the status line is a row of messages, each [words], [words, tone] or [words, tone, {onClick, tip}]
+  // status messages: [text], [text, tone] or [text, tone, {onClick, tip}]
   function setStatus(...messages) {
     ui.status.replaceChildren(...messages.map(([text, tone, button]) => {
       const message = htmlElement(button ? 'button' : 'span', 'mtk-status-message', text);
@@ -2838,7 +2777,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     }));
     fitStatus();
   }
-  // the status line stays beside the title while it fits there on one line
+  // keep the status beside the title while it fits on one line
   function fitStatus() {
     ui.row.removeAttribute('data-mtk-stacked');
     if (!ui.status.childElementCount) return;
@@ -2846,16 +2785,15 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     if (ui.status.offsetHeight > line * 1.5 || ui.status.scrollWidth > ui.status.clientWidth + 1) ui.row.setAttribute('data-mtk-stacked', '');
   }
 
-  // ---------- the loading card ----------
+  // ---------- the status card ----------
 
-  // a load shows its card only once it has taken a moment, so a quick update doesn't flash it; an update's result closes
-  // by itself after a while. owner says what the card shows: 'load', 'logs' or 'result'
+  // show a load's card only after 300ms so quick updates don't flash; results close after 3s
   const CARD_DELAY_MS = 300, RESULT_MS = 3000, FADE_MS = 200;
-  // reserve: the widest count the card keeps room for while it shows a load or a read
+  // owner: 'load', 'logs', 'watch' or 'result'; reserve: the widest count to keep room for
   const card = {timer: null, closing: null, action: null, owner: null, reserve: ''};
-  // the digits are tabular, so three of them hold room for any count up to 999
+  // tabular digits, so three zeros reserve room for any count up to 999
   const RESERVES = {load: '000 loaded, 000 waiting', logs: '000 of 000', watch: '000 of 000 events finished'};
-  // primary: the button takes an action, so it's black; dismissible: a round X on the card's corner closes it
+  // primary: a dark button; dismissible: a round X closes the card
   function setCard(stage, detail = '', {button = '', action = null, tone = null, primary = false, dismissible = false} = {}) {
     const {box} = ui.progress;
     const from = box.hidden ? 0 : box.getBoundingClientRect().width;
@@ -2870,7 +2808,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     if (tone) box.dataset.mtkTone = tone; else delete box.dataset.mtkTone;
     glideCardWidth(from);
   }
-  // the card's width glides from what the words before took to what the new ones take
+  // animate the card's width between old and new text
   function glideCardWidth(from) {
     const {box} = ui.progress;
     box.style.width = '';
@@ -2880,7 +2818,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     if (Math.abs(to - from) < 0.5) return;
     box.dataset.mtkResizing = '';
     box.style.width = from + 'px';
-    // reading a size applies the width to glide from
+    // read a size to apply the starting width
     box.getBoundingClientRect();
     box.style.width = to + 'px';
   }
@@ -2889,7 +2827,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     ui.progress.box.style.width = '';
     delete ui.progress.box.dataset.mtkResizing;
   }
-  // the card taken over by something new: its timers stopped and its fade undone
+  // take over the card: stop its timers and undo any fade
   function takeCard(owner) {
     clearTimeout(card.timer);
     clearTimeout(card.closing);
@@ -2897,7 +2835,6 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     card.reserve = RESERVES[owner] || '';
     delete ui.progress.box.dataset.mtkFading;
   }
-  // a load or a read has started
   function startCard(stage, action, owner = 'load') {
     takeCard(owner);
     setCard(stage, '', {action});
@@ -2908,7 +2845,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     clearTimeout(card.timer);
     ui.progress.box.hidden = false;
   }
-  // owner: end it only if it still shows that
+  // end the card only if it still shows this owner
   function endCard(owner) {
     if (typeof owner === 'string' && card.owner !== owner) return;
     takeCard(null);
@@ -2917,7 +2854,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     delete ui.progress.box.dataset.mtkResizing;
     card.action = null;
   }
-  // what an update found: it closes by itself, unless Mechanic reports a change the update couldn't load
+  // show an update's result; it closes itself unless only a rebuild can load the change
   function showResult(note) {
     takeCard('result');
     showCardNow();
@@ -2928,14 +2865,14 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     setCard(note.words, '', {tone: 'done'});
     card.closing = setTimeout(() => fadeCard('result'), RESULT_MS);
   }
-  // a result card fades out before it's put away
+  // fade a result out before hiding it
   function fadeCard(owner) {
     if (card.owner !== owner) return;
     clearTimeout(card.closing);
     ui.progress.box.dataset.mtkFading = '';
     card.closing = setTimeout(() => endCard(owner), prefersReducedMotion() ? 0 : FADE_MS);
   }
-  // the browser paints the card before the tree is drawn, as drawing a large tree holds up the page
+  // let the browser paint the card before drawing, as large trees block the page
   const painted = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
   function showStatus() {
     const chain = state.chain;
@@ -2951,13 +2888,12 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     ].filter(Boolean));
   }
 
-  // the failure selected, or -1; a failure on an event's own card matches whichever run is open
+  // index of the selected failure, or -1
   function failureIndex(stops) {
     const {id, run} = state.outlined;
     return stops.findIndex(f => f.id === id && (!f.run || f.run === run));
   }
-  // the failed message goes to each failure in turn: the next after the one selected, or the first
-  // after the selected event's time, and round to the first after the last
+  // step to the next failure after the selection, wrapping round
   function nextFailure(ev) {
     const chain = state.chain;
     if (!chain || !state.rendered) return;
@@ -2967,14 +2903,13 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     const after = current ? Date.parse(current.created_at) : -Infinity;
     const next = at >= 0 ? stops[(at + 1) % stops.length] : stops.find(f => f.at > after) || stops[0];
     selectEvent(next.id, ev, next.run);
-    // the card may be anywhere, so the view centres it
+    // centre the failure, which may be anywhere
     const spot = renderer.spot(state.rendered, next.id, next.run);
     if (spot) ui.view.center(spot.x, spot.y);
     showStatus();
   }
 
-  // the update button's tooltip says how long ago the chain was checked, and a dot on it says there's
-  // newer data: certainly after a Retry in this browser, possibly when Mechanic's stamp has moved
+  // Refresh's tooltip shows the last check; its dot shows newer data, certain after a Retry here and possible when Mechanic's stamp moves
   const relative = new Intl.RelativeTimeFormat('en', {numeric: 'auto'});
   function ago(iso) {
     const seconds = Math.round((Date.now() - Date.parse(iso)) / 1000);
@@ -2995,7 +2930,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     else delete ui.update.dataset.mtkAttention;
   }
 
-  // one request for the first event's record, once a page load, when a saved chain is opened; a change starts an update
+  // check the first event's stamp once per page load when a saved chain opens; a change starts an update
   const stampMoved = new Set(), stampChecked = new Set();
   async function checkStamp(chain) {
     if (!chain.stamp || stampChecked.has(chain.root)) return;
@@ -3004,7 +2939,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
       const response = await api('/events/' + chain.root);
       if (!sameStamp(stampOf(recordOf(response)), chain.stamp)) {
         stampMoved.add(chain.root);
-        // the saved copy is out of date: with it on screen, it's updated by itself
+        // update the saved copy if it's on screen
         if (!ui.panel.hidden && !loading && state.chain && state.chain.root === chain.root && state.currentId) show(state.currentId, 'update');
       }
       showAge();
@@ -3013,8 +2948,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     }
   }
 
-  // a Retry on Mechanic's page marks the event it's on, so the next update reads that event again; the tree updates
-  // this long after Mechanic takes it
+  // a Retry on Mechanic's page marks its event for the next update; update the tree 1.5s after Mechanic takes it
   const RETRY_PATH = /\/api\/(?:events|tasks|actions)\/runs\/[0-9a-f-]+\/perform\b/, RETRY_UPDATE_MS = 1500;
   function markRetried(id) {
     const chain = state.chain && state.chain.events[id] ? state.chain : cachedChainFor(id);
@@ -3031,8 +2965,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     const retry = /^post$/i.test(method) && RETRY_PATH.test(url) && state.currentId;
     if (retry) markRetried(state.currentId);
     const answer = pageFetch.apply(this, arguments);
-    // with the chain on screen, the tree updates by itself a moment after Mechanic takes the Retry, and the watching
-    // follows the new run
+    // update the tree shortly after the Retry; watching follows the new run
     if (retry) {
       const id = state.currentId;
       Promise.resolve(answer).then(() => setTimeout(() => {
@@ -3042,8 +2975,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     return answer;
   };
 
-  // Refresh updates the chain, or rebuilds it when it needs that or with Option or Alt held. Rebuilding loads the whole
-  // chain again, so it takes two clicks
+  // Refresh updates; a rebuild (when needed, or with Option or Alt) takes two clicks
   let confirmingSince = 0;
   function refreshClick(ev) {
     if (!state.currentId) return;
@@ -3057,7 +2989,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
       controls.setLabel(ui.update, 'Click Again to Rebuild');
       return;
     }
-    // too soon to be meant: the second half of a double-click
+    // ignore the second click of a double-click
     if (Date.now() - confirmingSince < 400) return;
     cancelRebuild();
     show(state.currentId, 'rebuild');
@@ -3071,16 +3003,12 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
 
   // ---------- drawing ----------
 
-  // reason 'new': another chain. 'same': this chain again; a card from before stays put on screen, and
-  // the view glides to the current card only if it's off screen and wasn't just clicked in the tree.
-  // 'view': a view choice changed, and the middle of the view stays put. With nothing drawn yet, as
-  // when the panel has just opened, the view opens on the current card
+  // reason 'new': another chain; 'same': this chain again, glide only if the card is off screen; 'view': a view setting changed, keep the middle in place; 'select': the selection needed a redraw
   function draw(reason) {
     const chain = state.chain, before = state.rendered;
     // a hidden panel has no size to draw into
     if (!chain || ui.panel.hidden) return;
 
-    // view: a setting changed; same: the chain changed; select: the selection changed and took a redraw
     const selectedIn = positions => renderer.selectedKey(positions, state.currentId, state.currentRun);
     const hold = before && reason !== 'new' ? ui.view.holdView(before.positions, selectedIn(before.positions)) : null;
     const drawnBefore = !!(before && selectedIn(before.positions));
@@ -3092,7 +3020,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     const {positions, current} = state.rendered;
     if (hold) {
       hold(positions);
-      // the view goes to the selected card only when it's newly chosen or drawn for the first time
+      // glide to the card only when newly selected or first drawn
       const glide = reason === 'select' ? !state.clickedInTree : !drawnBefore;
       if (current && glide) showSpot(current);
     } else {
@@ -3104,10 +3032,9 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     showStatus();
   }
 
-  // the tree of a first load, drawn from the events read so far. The selected card is held still once it's drawn, and
-  // until then the card nearest the middle; task titles come from the saved task names
+  // partial tree during a first load: hold the selected card once drawn, or the card nearest the middle
   const PARTIAL_MS = 1000;
-  // a drawing of the events read so far, at most once every PARTIAL_MS with the latest of them
+  // draw at most once per PARTIAL_MS, with the latest events
   function throttled(drawNow) {
     let drawnAt = 0, timer = null, latest = [];
     const call = (...args) => {
@@ -3136,27 +3063,27 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     const {positions} = state.rendered;
     if (hold) {
       hold(positions);
-      // the selected card, drawn for the first time, is glided into view
+      // glide to the selected card when it's first drawn
       const current = state.rendered.current;
       if (current && !selected) showSpot(current);
     } else ui.view.open(state.rendered.current);
   }
 
-  // the selected card brought into view: into place while following, and otherwise only when it's off screen or near an edge
+  // bring the selected card into view: always while following, otherwise only if off screen or near an edge
   function showSpot(spot) {
     if (ui.views.following) ui.view.follow(spot.x - spot.width / 2 - renderer.reach.left, spot.x + spot.width / 2 + renderer.reach.right, spot.y);
     else ui.view.ensureVisible(spot.x, spot.y, spot.width, spot.height);
   }
-  // moves the outline to the selected card; false when that takes a redraw
+  // move the outline to the selected card; false if that needs a redraw
   function moveOutline(id, run) {
     if (!state.rendered || !renderer.select(ui.tree, {currentId: id, currentRun: run, hideEmpty: state.hideEmpty})) return false;
     state.rendered.current = renderer.spot(state.rendered, id, run);
     state.outlined = {id, run};
-    // the failed message counts from the selection
+    // the failure count starts from the selection
     showStatus();
     return true;
   }
-  // the selection changed within the chain on screen
+  // selection changed within the chain on screen
   function reselect() {
     if (!moveOutline(state.currentId, state.currentRun)) { draw('select'); return; }
     const current = state.rendered.current;
@@ -3165,42 +3092,38 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
   }
 
   function showChain(chain) {
-    // after a partial drawing, the tree is drawn again in place rather than opened anew
+    // after a partial drawing, redraw in place instead of opening anew
     const reason = (state.chain && state.chain.root === chain.root) || state.partial ? 'same' : 'new';
     state.partial = false;
     state.chain = chain;
     draw(reason);
     if (state.logs) readMissingLogs(chain);
-    // the chain on screen has changed, whatever changed it, so the watching looks again at its quickest
+    // any change to the chain on screen speeds watching back up
     if (watch.root === chain.root) watch.changedAt = Date.now();
     watchChain();
   }
 
   // ---------- watching a chain that's still running ----------
-  // While the chain on screen has unfinished events, they are read again: each one's record, its task runs and the
-  // actions of each run still going, up to WATCH_MOST of them a look, the longest unchecked first, 4 at a time. An event
-  // that has only to wait for its scheduled time, one not run yet whose parent's event actions for its topic are all due
-  // later, is read once a scheduled time in the chain has come, or every minute. Whatever has changed, finished or gained
-  // children is then read in full and the chain updated in place. Looks come every 2 seconds while the chain is changing,
-  // and every 30 seconds, then every minute, once it has been quiet for a minute, then ten. Nothing is read while the tab
-  // is hidden, the panel is closed or a load is running
+  // Re-read unfinished events: at most WATCH_MOST per look, 4 at a time, longest unchecked first.
+  // Events only waiting for a scheduled time are read when one comes due, or every minute.
+  // Looks run every 2s while the chain changes, every 30s after a quiet minute, and every minute after ten.
+  // Nothing is read while the tab is hidden, the panel is closed or a load is running.
   const WATCH_STEPS = [[60e3, 2e3], [600e3, 30e3], [Infinity, 60e3]], WATCH_MOST = 10, WAITING_MS = 60e3;
-  // a scheduled event coming due is looked at this long after its time
+  // look at a scheduled event this long after its time
   const DUE_LOOK_MS = 1000;
-  // the times the chain's event actions asked for
+  // times the chain's Event actions scheduled
   const scheduledTimes = events => events.flatMap(e => e.task_runs).flatMap(r => r.actions).map(a => timeOf(a.scheduled)).filter(t => !isNaN(t));
   const watch = {timer: null, countdown: null, root: null, changedAt: 0, lookedAt: 0, waitingAt: 0, checked: new Map(), shown: false};
   function watchChain() {
     clearTimeout(watch.timer);
     const chain = state.chain, events = chain ? Object.values(chain.events) : [];
-    // the card says Finished once every event's own work is done; the watching goes on, without a card, until Mechanic
-    // has marked them finished too, so the saved chain matches Mechanic's
-    const busy = events.some(renderer.pending);
+    // show Finished once every event's own work is done; keep watching without a card until Mechanic marks them finished
+    const busy = events.some(e => renderer.pending(e) || renderer.awaitingBulkResult(chain.events, e));
     if (!busy && watch.shown && chain && watch.root === chain.root) {
       finishWatchCard();
       watch.shown = false;
     }
-    if (!events.some(unfinishedEvent)) {
+    if (!events.some(e => unfinishedEvent(e) || renderer.awaitingBulkResult(chain.events, e))) {
       clearTimeout(watch.countdown);
       watch.root = null;
       watch.shown = false;
@@ -3209,7 +3132,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     if (watch.root !== chain.root) Object.assign(watch, {root: chain.root, changedAt: Date.now(), lookedAt: Date.now(), waitingAt: Date.now(), checked: new Map(), shown: false});
     if (busy) showWatchCard(chain);
     const now = Date.now(), quiet = now - watch.changedAt, pace = WATCH_STEPS.find(([until]) => quiet < until)[1];
-    // a scheduled event coming due is looked at a second after its time, not at the next regular look
+    // look a second after the next scheduled time
     const next = Math.min(...scheduledTimes(events).filter(t => t > now));
     watch.timer = setTimeout(watchTick, isFinite(next) ? Math.max(500, Math.min(pace, next - now + DUE_LOOK_MS)) : pace);
   }
@@ -3218,14 +3141,14 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     if (!chain || chain.root !== watch.root || document.hidden || ui.panel.hidden || loading) { watchChain(); return; }
     const number = loadNumber, gone = () => number !== loadNumber || state.chain !== chain;
     const now = Date.now(), events = Object.values(chain.events);
-    // a scheduled time come since the last look, or a minute gone by, brings the waiting events in
+    // read waiting events when a scheduled time has passed, or every minute
     const cameDue = scheduledTimes(events).some(t => t > watch.lookedAt && t <= now);
     const waitingDue = cameDue || now - watch.waitingAt >= WAITING_MS;
     if (waitingDue) watch.waitingAt = now;
-    // a scheduled event coming due starts things moving again, so the looks are at their quickest
+    // a scheduled event coming due speeds the looks back up
     if (cameDue) watch.changedAt = now;
     watch.lookedAt = now;
-    const look = events.filter(e => unfinishedEvent(e) && (waitingDue || !waitingForSchedule(chain, e, now)))
+    const look = events.filter(e => (unfinishedEvent(e) || renderer.awaitingBulkResult(chain.events, e)) && (waitingDue || !waitingForSchedule(chain, e, now)))
       .sort((a, b) => (watch.checked.get(a.id) || 0) - (watch.checked.get(b.id) || 0)).slice(0, WATCH_MOST);
     const changed = new Set();
     try {
@@ -3240,19 +3163,19 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
           if (!e.task_runs.length && !e.run_stopped_at && await eventRunsStopped(e.id)) { changed.add(e.id); return; }
           const list = await api('/tasks/runs?event_id=' + encodeURIComponent(e.id));
           if (runsKey(list.task_runs || []) !== runsKey(e.task_runs)) { changed.add(e.id); return; }
-          // actions performed since a run still going was read
+          // check for actions performed since the last read
           for (const run of e.task_runs.filter(r => !r.completed_at || r.actions.some(a => !a.completed_at))) {
             const reply = await api('/actions/runs?task_run_id=' + encodeURIComponent(run.id));
             if (actionsKey(reply.action_runs || []) !== actionsKey(run.actions)) { changed.add(e.id); return; }
           }
         } catch (err) {
-          // deleted by Mechanic: left as it was saved
+          // deleted by Mechanic: keep the saved copy
           if (err.status !== 404) throw err;
         }
       });
       if (changed.size && !gone()) {
         watch.changedAt = Date.now();
-        // new events are drawn as they're read, as on a first load, rather than all at the end
+        // draw new events as they're read
         const partial = throttled(events => { if (!gone()) drawPartial(chain.root, Object.assign({}, chain.events, events)); });
         const {chain: updated} = await updateChain(chain, () => {}, state.logs, gone, {quick: true, only: changed, onEvents: partial}).finally(partial.cancel);
         if (!gone()) {
@@ -3266,19 +3189,18 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     }
     if (!gone()) watchChain();
   }
-  // not run yet, and every event action in its parent for its topic is due later
+  // not run yet, and every Event action for its topic in its parent is due later
   function waitingForSchedule(chain, e, now) {
     const parent = !e.task_runs.length && e.parent && chain.events[e.parent];
     if (!parent) return false;
     const actions = parent.task_runs.flatMap(r => r.actions).filter(a => a.type === 'event' && a.topic === e.topic);
     return actions.length > 0 && actions.every(a => timeOf(a.scheduled) > now);
   }
-  // the card while the chain runs: how far along it is, or when the next scheduled event is due. It has no X: it stays
-  // until the chain finishes
+  // status card while the chain runs: progress, next scheduled event or bulk operation; no X
   function showWatchCard(chain) {
     if (card.owner && card.owner !== 'watch') return;
     const events = Object.values(chain.events), left = events.filter(renderer.pending);
-    // nothing running but events waiting for their scheduled time: when the next one is due
+    // only scheduled events left: show when the next is due
     const now = Date.now();
     const running = e => !waitingForSchedule(chain, e, now);
     const onlyWaiting = left.some(e => waitingForSchedule(chain, e, now)) && !left.some(running);
@@ -3289,18 +3211,29 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
       showCardNow();
     }
     watch.shown = true;
-    setCard('Waiting on Mechanic', detail, {action: null});
+    const bulkStarts = left.length ? [] : events.filter(e => renderer.awaitingBulkResult(chain.events, e))
+      .flatMap(e => e.task_runs).flatMap(r => r.actions).filter(a => a.bulk_started).map(a => a.completed_at).sort();
+    if (bulkStarts.length) setCard('Waiting on Shopify', 'Bulk operation started ' + timeAgo(bulkStarts[0]), {action: null, tone: 'waiting'});
+    else setCard('Waiting on Mechanic', detail, {action: null, tone: 'waiting'});
     clearTimeout(watch.countdown);
-    if (isFinite(due)) countDown(due);
+    if (bulkStarts.length) countUp(bulkStarts[0]);
+    else if (isFinite(due)) countDown(due);
   }
-  // the countdown steps each second on its own clock, between looks at Mechanic, as the rounded seconds left change
+  // count up the bulk operation's time each second, between looks
+  function countUp(start) {
+    if (card.owner !== 'watch') return;
+    ui.progress.detail.textContent = 'Bulk operation started ' + timeAgo(start);
+    const past = Date.now() - Date.parse(start);
+    watch.countdown = setTimeout(() => countUp(start), 1000 - ((past - 500) % 1000 + 1000) % 1000 + 20);
+  }
+  // count down each second, between looks
   function countDown(due) {
     const left = due - Date.now();
     if (card.owner !== 'watch' || left <= 0) return;
     ui.progress.detail.textContent = 'Next event ' + inTime(due);
     watch.countdown = setTimeout(() => countDown(due), ((left - 500) % 1000 + 1000) % 1000 + 20);
   }
-  // the last event finished: the card says so, and fades out
+  // show Finished, then fade out
   function finishWatchCard() {
     clearTimeout(watch.countdown);
     if (card.owner !== 'watch') return;
@@ -3308,7 +3241,14 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     setCard('Finished', '', {tone: 'done'});
     card.closing = setTimeout(() => fadeCard('result'), RESULT_MS);
   }
-  // a time to come, as in 30 sec, in 4 min or in 2 h
+  // time since, e.g. 30 sec ago, 4 min ago, 2 h ago
+  function timeAgo(iso) {
+    const seconds = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 1000));
+    if (seconds < 60) return seconds + ' sec ago';
+    if (seconds < 3600) return Math.round(seconds / 60) + ' min ago';
+    return Math.round(seconds / 3600) + ' h ago';
+  }
+  // time until, e.g. in 30 sec, in 4 min, in 2 h
   function inTime(at) {
     const seconds = Math.max(1, Math.round((at - Date.now()) / 1000));
     if (seconds < 60) return 'in ' + seconds + ' sec';
@@ -3316,8 +3256,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     return 'in ' + Math.round(seconds / 3600) + ' h';
   }
 
-  // the event being read from Mechanic; only the newest load is shown, and an older one stops. loadingKnown holds the
-  // events a first load has read, with their parents and children: all of them are in the chain on its way
+  // event being loaded; only the newest load shows. loadingKnown holds the events a first load has read
   let loading = null, loadNumber = 0, loadingKnown = new Set();
   function cancelLoad() {
     if (!loading) return;
@@ -3328,19 +3267,18 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     showStatus();
   }
 
-  // shows the chain holding an event: the one on screen, a saved one, or one read from Mechanic.
-  // how: 'update' reads again only what can still change, 'rebuild' reads everything
+  // show the chain containing an event: on screen, saved, or read from Mechanic. how: 'update' or 'rebuild'
   async function show(id, how) {
     state.currentId = id;
     const onScreen = !!(state.chain && state.chain.events[id]);
     const saved = onScreen ? state.chain : cachedChainFor(id);
     if (!how && saved) {
-      // a load of some other chain no longer matters
+      // cancel a load of another chain
       if (loading && !saved.events[loading]) cancelLoad();
       if (onScreen) reselect(); else { endCard(); forgetRecords(); showChain(saved); checkStamp(saved); }
       return;
     }
-    // an event of the chain still loading: the load goes on, and the tree is drawn on this event when it arrives
+    // an event of the chain still loading: draw on it when it arrives
     if (!how && loading && loadingKnown.has(id)) return;
     const updating = how === 'update' && !!saved;
     const number = ++loadNumber, latest = () => number === loadNumber, stopped = () => !latest();
@@ -3348,7 +3286,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     loadingKnown = new Set([id]);
     const learn = record => { if (latest() && record) for (const known of [record.id, record.parent_event_id, ...(record.child_event_ids || [])]) if (known) loadingKnown.add(known); };
     ui.update.disabled = true;
-    // the chain on screen stays usable while it's read again; another chain's tree is cleared away
+    // keep the chain on screen usable while rereading; clear another chain's tree
     const again = onScreen && !!how;
     if (!again) forgetRecords();
     if (!again && (state.chain || state.partial)) {
@@ -3358,11 +3296,11 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
       ui.tree.replaceChildren();
     }
     const words = updating ? 'Checking for updates' : how === 'rebuild' ? 'Rebuilding the event tree' : 'Loading the event tree';
-    // the events read so far, which a stopped load reports
+    // events read so far, for a stopped load's report
     let read = 0;
     startCard(words, () => {
       cancelLoad();
-      // with nothing left on screen, the card stays to offer the load again
+      // with nothing on screen, keep the card to offer loading again
       if (!state.chain) {
         showCardNow();
         setCard('Loading stopped', read ? plural(read, 'event') + ' read' : '', {button: 'Load Again', action: () => show(id, how), tone: 'stopped', primary: true});
@@ -3375,9 +3313,9 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
         if (count != null) read = count;
         setCard(stage, detail, {action: card.action});
       };
-      // a first load draws the events read so far
+      // draw the events read so far during a first load
       const partial = throttled((root, events) => { if (latest() && !state.chain) drawPartial(root, events); });
-      // the drawing as it loads needs the task names, which the end of the load would read anyway
+      // read task names early so the partial tree has titles
       if (!again) taskNames(shopDomain());
       const {chain, note} = updating ? await updateChain(saved, progress, state.logs, stopped) : {chain: await loadChain(id, progress, state.logs, stopped, learn, again ? null : partial), note: null};
       partial.cancel();
@@ -3400,7 +3338,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
       showStatus();
       showCardNow();
       card.reserve = '';
-      // over a tree that's still there, the card can also be put away with its X
+      // over a tree still on screen, the card can be closed
       if (state.chain) setCard('Could not update the event tree', err.message, {button: 'Try Again', action: () => { endCard(); show(id, how); }, tone: 'critical', primary: true, dismissible: true});
       else setCard('Could not load the event tree', err.message, {button: 'Try Again', action: () => show(id, how), tone: 'critical', primary: true});
     } finally {
@@ -3414,13 +3352,13 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
   function onRoute() {
     const match = location.pathname.match(EVENT_PATH);
     const id = match ? match[1].toLowerCase() : null;
-    // the task run open on the event page
+    // task run open on the event page
     const run = (id && new URLSearchParams(location.search).get('task_run_id')) || null;
     const sameEvent = id === state.currentId;
     if (sameEvent && run === state.currentRun) return;
     state.currentId = id;
     state.currentRun = run;
-    // only the outline moves; a chain still loading draws it when it arrives
+    // same event: move only the outline; a chain still loading draws it on arrival
     if (sameEvent) {
       if (state.open && state.chain && state.chain.events[id]) reselect();
       return;
@@ -3432,8 +3370,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
 
   // ---------- clicks on the canvas ----------
 
-  // slides the panel open or back to the side, carrying a point of the tree to the middle of its
-  // width at the same height; with no point, whatever is in the middle stays there
+  // slide the panel open or back, carrying a tree point to the middle at the same height
   let slideNumber = 0;
   function slidePanel(expanded, point) {
     if (!state.rendered) { setExpanded(expanded); return; }
@@ -3459,42 +3396,39 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
       ui.panel.style.width = t < 1 ? from.width + (to.width - from.width) * eased + 'px' : '';
       const box = ui.canvas.getBoundingClientRect();
       ui.view.pin(point.x, point.y, from.x + (to.x - from.x) * eased - box.left, from.y - box.top);
-      // the last resize is reported after this frame
+      // report the last resize after this frame
       if (t < 1) requestAnimationFrame(step);
       else requestAnimationFrame(() => requestAnimationFrame(() => { if (number === slideNumber) ui.view.hold(false); }));
     };
     step(performance.now());
   }
 
-  // the card last clicked
+  // last clicked card
   let tracked = {card: null, at: 0};
-  // the card a click landed on; only the selected card's outline takes clicks
+  // card under a click; only the selected card's outline takes clicks
   function cardAt(target) {
     const outline = target.closest('.mtk-selection-outline');
     return outline ? outline.nextElementSibling : target.closest('.mtk-card');
   }
   const cardPoint = card => (card && state.rendered && state.rendered.positions[card.dataset.mtkRun || card.dataset.mtkEvent]) || null;
-  // with no modifier keys
   const plainClick = ev => !(ev.metaKey || ev.ctrlKey || ev.shiftKey);
-  // a card's span from left to right, with its outline, and its height
+  // card's width with its outline, and its height
   function cardSpan(card) {
     const point = cardPoint(card), half = card && card.offsetWidth / 2;
     return point && [point.x - half - renderer.reach.left, point.x + half + renderer.reach.right, point.y];
   }
-  // while following, a click brings its card to the middle of the height, and sideways only if part of it or its
-  // outline is out of view
+  // while following, bring a clicked card to mid-height, and sideways only if partly out of view
   function trackCard(ev) {
     const card = plainClick(ev) && cardAt(ev.target), at = cardSpan(card);
     if (!at) return;
     tracked = {card, at: Date.now()};
     if (ui.views.following) ui.view.follow(...at);
   }
-  // the first click of a double-click may have moved its card, so the second one leaves whatever is now under the
-  // pointer alone
+  // a double-click's first click may move its card, so ignore the second
   function secondClick(ev) {
     if (ev.detail >= 2 && Date.now() - tracked.at < DOUBLE_CLICK_MS) ev.stopPropagation();
   }
-  // a double-click zooms the card of its first click to the reading size and turns following on
+  // double-click: zoom the card to reading size and turn following on
   function zoomCard(ev) {
     if (!plainClick(ev)) return;
     const card = Date.now() - tracked.at < DOUBLE_CLICK_MS ? tracked.card : cardAt(ev.target), at = cardSpan(card);
@@ -3504,7 +3438,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
   }
 
   function selectEvent(id, ev, run) {
-    // a task's card opens its run, at the address Mechanic's own list uses
+    // open a task card's run at the address Mechanic's own list uses
     const path = '/events/' + id + (run ? '?task_run_id=' + run : '');
     const base = adminBase();
     if ((ev.metaKey || ev.ctrlKey || ev.shiftKey) && base) {
@@ -3513,7 +3447,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     }
     moveOutline(id, run);
     if (id === state.currentId && run === state.currentRun) return;
-    // the view is where it should be
+    // the view is already in place
     state.clickedInTree = true;
     const router = pageWindow.next && pageWindow.next.router;
     if (router && typeof router.push === 'function') router.push(path);
@@ -3536,8 +3470,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
 
   // ---------- the export dialog ----------
 
-  // redacted in error messages in every export but the full one: web addresses cut to their host, email
-  // addresses, and passwords, keys and tokens where something names them
+  // redact in every export but the full one: addresses cut to their host, emails, and named passwords, keys and tokens
   const ENDING = /[.,;:!?)\]]+$/;
   const REDACTIONS = [
     [/\b(https?:\/\/)([^\s/?#@"'<>\\]*@)?([^\s/?#"'<>\\]+)([^\s"'<>\\]*)/gi, (whole, scheme, user, host, rest) => {
@@ -3546,15 +3479,15 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     }],
     [/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email]'],
     [/\b(Bearer|Basic|Token)\s+[A-Za-z0-9._~+/=-]{8,}/gi, '$1 [hidden]'],
-    // after a letter or digit, not a word boundary, so client_secret and refresh_token count
+    // match after any non-alphanumeric, so client_secret and refresh_token count
     [/(?<![A-Za-z0-9])(password|passwd|pwd|secret|token|api[_-]?key|access[_-]?token|authorization)(\\?"?\s*[:=]\s*\\?"?)(?!(?:Bearer|Basic|Token)\s)[^\s",;&\\]+/gi, '$1$2[hidden]'],
     [/\bshp(?:at|ss|ca|pa)_[A-Za-z0-9]{16,}/g, '[hidden]'],
   ];
   const redactText = text => (text == null ? text : REDACTIONS.reduce((s, [pattern, by]) => s.replace(pattern, by), String(text)));
-  // what an excluded error message reads, where its text would be
+  // placeholder for excluded error text
   const EXCLUDED = 'Error text excluded';
 
-  // the chain to export: with log counts or without, its error messages redacted or excluded
+  // chain to export, with or without log counts, errors redacted or excluded
   function exportedChain({logs, excludeErrors}) {
     const chain = JSON.parse(JSON.stringify(state.chain));
     const clean = error => (!error ? error : excludeErrors ? EXCLUDED : redactText(error));
@@ -3568,7 +3501,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     return chain;
   }
 
-  // chains whose log counts the open dialog asked for; Show log activity stays as it was
+  // chains whose log counts the open dialog requested
   const logsForExport = new Set();
 
   function buildExportDialog() {
@@ -3577,7 +3510,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     const remember = () => GM_setValue('exportChoices', choices);
     const toggle = name => () => { choices[name] = !choices[name]; remember(); sync(); };
 
-    // the format, as a segmented control
+    // format switch
     const formats = htmlElement('div', 'mtk-segmented');
     formats.setAttribute('role', 'radiogroup');
     formats.setAttribute('aria-label', 'Format');
@@ -3591,7 +3524,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
 
     const note = text => htmlElement('div', 'mtk-dialog-note', text);
     const logs = controls.checkbox('Include log counts', toggle('logs'));
-    // the log message, which keeps two lines' room in every state; the full export's progress shows here too
+    // message line, also showing full-export progress
     const message = htmlElement('div', 'mtk-dialog-note mtk-dialog-message');
     message.setAttribute('aria-live', 'polite');
     const enable = textButton('mtk-dialog-link', 'Enable for this export', () => loadLogs());
@@ -3599,16 +3532,16 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     const linksNote = note('Allows event cards to open in Mechanic. This will expose your store’s Shopify admin address.');
     const exclude = controls.checkbox('Exclude error message text', toggle('excludeErrors'));
     const excludeNote = note('Error messages can potentially include customer details such as names, addresses, and phone numbers.');
-    // what is always redacted, in a gray box
+    // what's always redacted
     const redacted = htmlElement('div', 'mtk-dialog-aside'), redactedNote = note();
     redacted.append(redactedNote);
-    // the danger frame, for JSON only: the full export, unredacted
+    // danger frame, for JSON only: the unredacted full export
     const danger = htmlElement('div', 'mtk-danger'), dangerBar = htmlElement('div', 'mtk-danger-bar'), dangerBody = htmlElement('div', 'mtk-danger-body');
     dangerBar.append(icon('alert'), htmlElement('span', null, 'Danger'));
     const all = controls.checkbox('Export complete unredacted data', () => {
       choices.everything = !choices.everything;
       remember();
-      // the full export holds the log counts, and reuses the answers read for them
+      // a full export includes log counts and reuses the answers read for them
       if (choices.everything) loadLogs(); else sync();
     });
     const allNote = note('This option will export all event, run, and log data for the entire event chain. ');
@@ -3625,23 +3558,23 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     buttons.append(cancel, go);
     dialog.append(htmlElement('h2', 'mtk-dialog-title', 'Export As'), formats, options, privacy, buttons);
 
-    // the full export's progress or error, shown in the message's place
+    // full export progress or error, shown in the message line
     let fullNumber = 0, fullText = '';
     const html = () => choices.format === 'html';
     const full = () => choices.everything && !html();
-    // log counts can go in the file once they're read: with Show log activity on, or for this export
+    // log counts go in the file once read, with Show log activity on or for this export
     const logsWanted = () => !!state.chain && (state.logs || logsForExport.has(state.chain.root));
     const logsReady = () => logsWanted() && !logsReading;
     function loadLogs() {
       if (!state.chain) return;
       logsForExport.add(state.chain.root);
-      // it marks itself as reading before it first waits
+      // marks itself as reading before its first wait
       readMissingLogs(state.chain);
       sync();
     }
     function sync() {
       formatButtons.forEach(button => controls.setChecked(button, button.dataset.mtkFormat === choices.format));
-      // the full export holds the log counts and nothing is redacted: the choices it overrides show what it does
+      // the full export includes log counts and redacts nothing, so show its overrides
       controls.setChecked(logs, full() || (choices.logs && logsReady()));
       logs.disabled = full() || !logsReady();
       controls.setChecked(exclude, !full() && choices.excludeErrors);
@@ -3654,8 +3587,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
       else if (logsWanted()) message.replaceChildren('Log activity loaded for this export.');
       else message.replaceChildren('Log activity is turned off in Settings. ', enable);
       redactedNote.replaceChildren(htmlElement('strong', null, 'Note:'), ' By default, passwords, keys, tokens, and email addresses are redacted if possible. Redaction checks for common patterns, but some details may slip through. ' + (html() ? 'After exporting, use the View Page Data tool to check the file before sharing it.' : 'You should check the file before sharing it.'));
-      // with Show log activity on and nothing to say, the message takes no room; Include Mechanic links does nothing in
-      // JSON, so it's left out there
+      // hide an empty message; Include Mechanic links doesn't apply to JSON
       const quiet = !message.childNodes.length;
       options.replaceChildren(heading('Options'), logs, ...(quiet ? [] : [message]), ...(html() ? [links, linksNote] : []));
       privacy.replaceChildren(heading('Privacy'), exclude, excludeNote, redacted, ...(html() ? [] : [danger]));
@@ -3664,13 +3596,13 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
       fullText = '';
       logsForExport.clear();
       go.disabled = false;
-      // a full export remembered from last time starts its log counts loading, as ticking it does
+      // a remembered full export starts loading log counts
       if (full()) loadLogs(); else sync();
       box.hidden = false;
       go.focus();
     }
     function close() {
-      // a full export still reading stops
+      // stop a full export still reading
       fullNumber++;
       fullText = '';
       go.disabled = false;
@@ -3703,7 +3635,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
         if (number === fullNumber) go.disabled = false;
       }
     }
-    // log counts read or reading elsewhere change what the dialog offers
+    // log counts read elsewhere change what the dialog offers
     const refresh = () => { if (!box.hidden) sync(); };
     return {box, open, close, refresh};
   }
@@ -3711,7 +3643,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     if (state.chain) ui.exportDialog.open();
   }
 
-  // everything Mechanic holds for each event in the chain, from the answers kept or read again
+  // every record Mechanic has for each event, from kept answers or reread
   async function fullChain(chain, progress, stopped) {
     const answer = async path => {
       const text = kept.records.get(path);
@@ -3767,7 +3699,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     const tree = document.getElementById('tree'), canvasArea = document.getElementById('canvas-area');
     const values = {layout: DATA.layout, hideEmpty: DATA.hideEmpty, scrolling: controls.scrollMode(DATA.scrolling), readingZoom: DATA.readingZoom};
     let rendered = null;
-    // the header's buttons: the page's data, and the settings as they were when exported
+    // header buttons: page data and the settings at export time
     const pageData = pageDataDialog();
     document.getElementById('header-buttons').append(
       controls.iconButton('data', 'View Page Data', pageData.open),
@@ -3792,7 +3724,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
       if (restore) restore(rendered.positions); else view.view.open(rendered.current);
     }
 
-    // the page's data, pretty-printed, with what was redacted marked
+    // page data, pretty-printed, with redactions marked
     function pageDataDialog() {
       const REDACTED = /https?:\/\/[^\s"\\]*?\/\[hidden\]|\[hidden\]|\[email\]|Error text excluded/g;
       const {box, dialog} = controls.dialog('Page Data', () => close());
@@ -3832,7 +3764,7 @@ button.mtk-status-message:hover { box-shadow: inset 0 0 0 1px currentColor; }
     draw();
   }
 
-  // links: whether a card in the page opens its event in Mechanic, which puts the store's address in the page
+  // links: cards open their event in Mechanic, which puts the store's address in the page
   function exportHtml(chain, {links = true} = {}) {
     const root = chain.events[chain.root];
     const escape = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -3851,13 +3783,13 @@ header { position: relative; z-index: 5; display: grid; grid-template-columns: m
 h1 { margin: 0; font-size: 18px; font-weight: var(--mtk-font-weight-semibold); }
 header p { margin: 0; color: var(--mtk-color-text-secondary); font-size: 13px; }
 #header-buttons { grid-column: 2; grid-row: 1 / span 2; align-self: center; display: flex; gap: 2px; }
-/* the page's data, in a dialog near the top of the tree */
+/* page data dialog near the top */
 .mtk-dialog-backdrop[data-mtk-place="top"] { place-items: start center; padding-top: 24px; }
 .mtk-dialog[data-mtk-size="wide"] { display: flex; flex-direction: column; width: min(600px, 100%); overflow: hidden; }
 .mtk-page-data-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--mtk-space-300); margin-bottom: 10px; }
 .mtk-page-data-intro { margin: 0; }
 .mtk-page-data-json { flex: 0 1 auto; min-height: 0; max-height: 400px; margin: 0; overflow: auto; padding: 10px var(--mtk-space-300); border-radius: var(--mtk-border-radius-200); background: var(--mtk-color-bg-surface-secondary); color: var(--mtk-color-text); font: 12px/1.45 var(--mtk-font-family-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-/* what was redacted, in the caution badge's colors */
+/* redactions in the caution badge's colors */
 .mtk-redacted { padding: 0 2px; border-radius: 3px; background: var(--mtk-color-caution-tint); color: var(--mtk-color-caution-deep); }
 ${TOKENS_CSS}${BUTTONS_CSS}${TREE_CSS}${CANVAS_CSS}</style>
 </head>
